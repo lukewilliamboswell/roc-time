@@ -769,6 +769,31 @@ to the documented input profiles and timing boundaries. Keep raw results under
 `blueprint run check-wasm-timestamp-resource` to check exact coordinates and
 allocation calls for the wasm32 numeric-offset parser.
 
+### Cost and growth workloads
+
+`benchmarks/star/main.roc` holds roc-star `Bench` workloads for parsing,
+formatting, date arithmetic, sorting instants, zone lookups and coverage
+construction. Sized workloads repeat one operation over n prepared inputs, or
+vary the number of transitions in a synthetic zone, so `bench` reports the
+cost per item and how it grows. They measure retired instructions, time and
+exact allocations, and attribute them to functions; use them to find and
+check a cost before the comparative benchmarks above. They need the roc-star
+checkout described under [Tests](#tests) and are not part of the gate.
+
+```sh
+roc build --debug benchmarks/star/main.roc --output=.roc-time-tmp/star-bench
+.roc-time-tmp/star-bench bench --output=.roc-time-tmp/star-bench-report --agent
+.roc-time-tmp/star-bench bench 'resolve in a zone of n transitions' --output=.roc-time-tmp/star-bench-report --agent
+```
+
+Instruction counts repeat closely from run to run; compare them before and
+after a change. Each run also carries about 200 instructions and several tens
+of nanoseconds of measurement overhead, so a run of a few hundred
+instructions mostly measures that overhead: repeat a tiny operation over a list
+instead of timing one call. An allocation above a few tens of kilobytes is
+mapped and unmapped by the platform's allocator on every run, and the kernel's
+work is counted with the operation's.
+
 ## Compilers and releases
 
 Neither compiler is updated automatically. Refresh locked tooling with
