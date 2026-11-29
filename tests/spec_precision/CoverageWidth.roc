@@ -1,4 +1,4 @@
-import fuzz.Solve
+import star.Solve
 import time.Coverage
 import time.PosixBoundary
 import time.PosixDelta

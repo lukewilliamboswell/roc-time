@@ -1,4 +1,4 @@
-import fuzz.Fuzz
+import star.Fuzz
 import time.Calendar.CivilDay as CivilDay
 import time.GregorianDate
 import time.EnglishGregorian

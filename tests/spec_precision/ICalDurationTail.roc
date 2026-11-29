@@ -1,4 +1,4 @@
-import fuzz.Solve
+import star.Solve
 import time.Calendar
 import time.ICalendar.Duration as ICalDuration
 import time.PosixDelta

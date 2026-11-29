@@ -1,4 +1,4 @@
-import fuzz.Model
+import star.Model
 import time.Coverage
 import time.PosixBoundary
 import time.PosixSpan
@@ -53,10 +53,10 @@ machine = {
 		actual: Previewed,
 		expected: Previewed,
 	},
-	actions: |_| actions,
+	enabled: |_| actions,
 	step,
 	rules: [
-		Model.always_step("offer reports Added, Full or UnsortedInput as specified", |{ before: _, action: _, after }|
+		Model.step_always("offer reports Added, Full or UnsortedInput as specified", |{ before: _, event: _, after }|
 			after.actual == after.expected),
 		Model.always(
 			"current and retained coverage have the expected maximal runs",
@@ -69,9 +69,9 @@ machine = {
 		),
 		Model.always("start ordering uses the last admitted input, even after a pause", |world|
 			single_cells.all(|span| is_unsorted(world.builder, span) == precedes_previous(world.reference, span))),
-		Model.sometimes_step(
+		Model.step_sometimes(
 			"touching input merges at capacity while a preview is retained",
-			|{ before, action, after }|
+			|{ before, event: action, after }|
 				match action {
 					Offer({ span, limit }) => after.expected == Added and before.preview_cells == before.reference.cells and
 						runs(before.reference.cells).len() == limit and
@@ -79,17 +79,17 @@ machine = {
 					Preview => False
 				},
 		),
-		Model.sometimes_step(
+		Model.step_sometimes(
 			"decreasing input is rejected even below the previous capacity",
-			|{ before, action, after }|
+			|{ before, event: action, after }|
 				match action {
 					Offer({ span: _, limit }) => after.expected == Unsorted and runs(before.reference.cells).len() > limit
 					Preview => False
 				},
 		),
-		Model.sometimes_step(
+		Model.step_sometimes(
 			"a third disjoint run pauses while a two-run preview is retained",
-			|{ before, action, after }|
+			|{ before, event: action, after }|
 				match action {
 					Offer({ span: _, limit: 2 }) => after.expected == Full and before.preview_cells == before.reference.cells and
 						runs(before.reference.cells).len() == 2

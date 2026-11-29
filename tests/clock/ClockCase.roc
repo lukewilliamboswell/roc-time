@@ -1,4 +1,4 @@
-import fuzz.Fuzz
+import star.Fuzz
 import time.ClockTime
 import time.Recurrence.ClockPattern as ClockPattern
 import time.EnglishGregorian

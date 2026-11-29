@@ -2,7 +2,7 @@ import time.PosixBoundary
 import time.PosixDelta
 import time.Nanosecond.PosixBoundary as PosixNanoBoundary
 import time.Nanosecond.PosixDelta as PosixNanoDelta
-import fuzz.Fuzz
+import star.Fuzz
 
 NanoPosixCase := { number : I64 }.{
 	parser_for : _

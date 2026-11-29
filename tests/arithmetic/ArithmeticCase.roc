@@ -1,4 +1,4 @@
-import fuzz.Fuzz
+import star.Fuzz
 import time.Calendar
 import time.GregorianDate
 

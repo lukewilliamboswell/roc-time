@@ -1,4 +1,4 @@
-import fuzz.Model
+import star.Model
 import time.GregorianDate
 import time.Recurrence.CalendarPattern as CalendarPattern
 import time.Recurrence.Date as DateRecurrence
@@ -193,23 +193,23 @@ RecurrenceModel :: [].{
 	machine : Model.Machine(World, Action)
 	machine = {
 		init: { history: [], current: empty, saved: empty, finished: False, recovered: False },
-		actions,
+		enabled: actions,
 		step,
 		rules: [
-			Model.always_step(
+			Model.step_always(
 				"each read emits the next prefix and respects work, buffer and output budgets",
-				|{ before, action, after }| match action {
+				|{ before, event: action, after }| match action {
 					Read(reader) => valid_read(before.current, reader, after.current.batch)
 					_ => True
 				},
 			),
 			Model.at_rest("both continuations recover the exact remaining dates", |world| world.finished and world.recovered),
-			Model.sometimes_step("one step yields a work limit", |{ action, after, before: _ }| action == Read(OneStep) and after.current.batch.status == Limited(WorkLimit)),
-			Model.sometimes_step("withheld output leaves a buffered candidate", |{ action, after, before: _ }| action == Read(NoOutput) and after.current.batch.status == Limited(OutputLimit) and after.current.batch.buffered > 0),
-			Model.sometimes_step("shrinking a live buffer yields without work", |{ before, action, after }| action == Read(NoBuffer) and before.current.batch.buffered > 0 and after.current.batch.status == Limited(BufferLimit) and after.current.batch.steps == 0),
-			Model.sometimes_step("next consumes a date", |{ action, after, before: _ }| action == Read(Next) and after.current.batch.status == Item),
-			Model.sometimes_step("a visitor stops on a date", |{ action, after, before: _ }| action == Read(FoldStop) and after.current.batch.status == Stopped),
-			Model.sometimes_step("the retained continuation recovers a longer suffix", |{ before, action, after }| action == Finish and after.recovered and before.saved.remaining.len() > before.current.remaining.len()),
+			Model.step_sometimes("one step yields a work limit", |{ event: action, after, before: _ }| action == Read(OneStep) and after.current.batch.status == Limited(WorkLimit)),
+			Model.step_sometimes("withheld output leaves a buffered candidate", |{ event: action, after, before: _ }| action == Read(NoOutput) and after.current.batch.status == Limited(OutputLimit) and after.current.batch.buffered > 0),
+			Model.step_sometimes("shrinking a live buffer yields without work", |{ before, event: action, after }| action == Read(NoBuffer) and before.current.batch.buffered > 0 and after.current.batch.status == Limited(BufferLimit) and after.current.batch.steps == 0),
+			Model.step_sometimes("next consumes a date", |{ event: action, after, before: _ }| action == Read(Next) and after.current.batch.status == Item),
+			Model.step_sometimes("a visitor stops on a date", |{ event: action, after, before: _ }| action == Read(FoldStop) and after.current.batch.status == Stopped),
+			Model.step_sometimes("the retained continuation recovers a longer suffix", |{ before, event: action, after }| action == Finish and after.recovered and before.saved.remaining.len() > before.current.remaining.len()),
 		],
 	}
 

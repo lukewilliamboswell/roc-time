@@ -1,8 +1,8 @@
 app [target] {
-	fuzz: platform "https://github.com/lukewilliamboswell/roc-fuzz/releases/download/0.8.0/BUNcJDHxCd7xLVSe3WBioyXqR6tm1MqXwzwGgtnmqK43.tar.zst",
+	star: platform "../../../roc-fuzz/platform/main.roc",
 }
 
-import fuzz.Fuzz
+import star.Fuzz
 import "../fuzz/corpus/lifecycle_fixed/byte-42" as retained_0 : List(U8)
 import LifecycleCheck
 

@@ -204,7 +204,7 @@ A new nightly can fail the gate with no fault in the change under review. Compar
 with the default branch and the latest nightly compatibility run before treating
 a failure as a regression.
 
-Property-based testing with [roc-fuzz](https://github.com/lukewilliamboswell/roc-fuzz)
+Property-based testing with [roc-star](https://github.com/lukewilliamboswell/roc-star)
 is a core development method for temporal semantics, alongside fixed fixtures,
 compile-failure tests, and executable examples. It exercises semantic laws and
 independent reference models, with discovered failures preserved as regressions.
@@ -381,9 +381,13 @@ notices in generated reference output. Cached replay uses no network service.
 
 
 The three fuzz applications under `tests/core_suite/`, `tests/civil_suite/` and
-`tests/interpretation_suite/` use the content-addressed
-[roc-fuzz 0.8.0 release](https://github.com/lukewilliamboswell/roc-fuzz/releases/tag/0.8.0).
-They import reusable property packages from the semantic target directories.
+`tests/interpretation_suite/` run on the
+[roc-star](https://github.com/lukewilliamboswell/roc-star) platform. roc-star has
+no release yet, so every root and property package names a checkout of it beside
+this repository, `../roc-fuzz/platform/main.roc` from the repository root, and
+`tests/fuzz/dependency.json` records that path and the revision measured. Clone
+roc-star there (the directory keeps its former name) and build its host library
+for your target before building the fuzz targets. They import reusable property packages from the semantic target directories.
 Each suite compiles once per invocation; members retain independent examples,
 corpora, allocation baselines and reports. Corpus and dependency metadata live under `tests/fuzz/`.
 `scripts/fuzz.roc` is their single runner. Set `ROC_NIGHTLY` to select a package compiler:
@@ -410,10 +414,10 @@ the compiler/platform for each host. Other hosts explicitly report fuzzing as un
 See [target domains and corpus provenance](tests/fuzz/README.md).
 
 Targets declare readable boundary examples in source and retain discovered
-regressions as named binary witnesses. Campaign seeds come from roc-fuzz's
+regressions as named binary witnesses. Campaign seeds come from roc-star's
 prepared named examples; synthetic starter files are unnecessary. The runner requires
 complete metrics, passing trace rules, a matched baseline and nonzero accepted
-exploration counts from `roc-fuzz-quality/2` reports. Ordinary checks never update
+exploration counts from `roc-star-quality/2` reports. Ordinary checks never update
 `tests/fuzz/baselines/`. For an intentional change, review the observations and run
 `blueprint run fuzz -- --operation accept --targets NAME`, then review the baseline
 diff and replay the gate. Missing baselines fail repository policy even when the
@@ -428,7 +432,7 @@ The integration gate runs these checks with the package compiler. See the
 between `Model`, `Solve`, and generated properties.
 
 For a saved failure, run these commands from a directory under `.roc-time-tmp/`
-so the runner's own `.roc-fuzz/` artifacts remain disposable. `TARGET` and
+so the runner's own `.roc-star/` artifacts remain disposable. `TARGET` and
 `INPUT` below denote the absolute executable and raw-input paths printed by the
 failed campaign:
 

@@ -1,4 +1,4 @@
-import fuzz.Fuzz
+import star.Fuzz
 import time.PosixBoundary
 import time.PosixSpan
 

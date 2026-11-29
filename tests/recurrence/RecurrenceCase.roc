@@ -1,4 +1,4 @@
-import fuzz.Fuzz
+import star.Fuzz
 import local.LocalCases
 import time.Explanation
 import time.Explanation.Fact as SemanticFact

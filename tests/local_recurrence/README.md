@@ -110,7 +110,7 @@ copied into this model.
 
 ## Fuzzing and resource checks
 
-The `recurrence-v1` roc-fuzz target maps its bounded input fields onto the same
+The `recurrence-v1` roc-star target maps its bounded input fields onto the same
 local model. It uses the shared [platform pin](../fuzz/dependency.json) and runner.
 
 ```text

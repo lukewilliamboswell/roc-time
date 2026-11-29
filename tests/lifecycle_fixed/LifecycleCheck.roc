@@ -1,4 +1,4 @@
-import fuzz.Fuzz
+import star.Fuzz
 
 # Harness lifecycle fixture, deliberately separate from application examples.
 LifecycleCheck :: [].{

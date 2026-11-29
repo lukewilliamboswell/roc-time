@@ -1,4 +1,4 @@
-import fuzz.Fuzz
+import star.Fuzz
 import time.Recurrence.AllDayOccurrence as AllDayOccurrence
 import time.Recurrence.AllDayOccurrenceCursor as AllDayOccurrenceCursor
 import time.Calendar

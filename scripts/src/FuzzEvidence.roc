@@ -1,4 +1,4 @@
-## Admission of roc-fuzz quality evidence. A successful process alone is
+## Admission of roc-star quality evidence. A successful process alone is
 ## insufficient: named examples need complete metrics and exploration must
 ## actually accept input. Baselines are accepted only by an explicit operation.
 FuzzEvidence := [].{
@@ -38,8 +38,8 @@ FuzzEvidence := [].{
 			baseline: report.baseline_status,
 		}
 		expected_identity = {
-			format: "roc-fuzz-quality/2",
-			metric_version: "roc-fuzz-allocations/1",
+			format: "roc-star-quality/2",
+			metric_version: "roc-star-allocations/1",
 			host,
 			outcome: "passed",
 			baseline: expected_baseline,
@@ -71,8 +71,8 @@ FuzzEvidence := [].{
 }
 
 fixture = {
-	format: "roc-fuzz-quality/2",
-	metric_version: "roc-fuzz-allocations/1",
+	format: "roc-star-quality/2",
+	metric_version: "roc-star-allocations/1",
 	target: "clock-v1",
 	host_target: "x64musl",
 	outcome: "passed",
