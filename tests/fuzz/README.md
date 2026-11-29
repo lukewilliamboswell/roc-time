@@ -7,18 +7,16 @@ are described in [the local recurrence evidence](../local_recurrence/README.md).
 
 The test roots `tests/core_suite/main.roc`, `tests/civil_suite/main.roc` and
 `tests/interpretation_suite/main.roc` combine eighteen properties using
-[roc-star](https://github.com/lukewilliamboswell/roc-star), bound by path to a
-local checkout until it is released.
+[roc-star](https://github.com/lukewilliamboswell/roc-star).
 Core groups precision, spans, coverage, retention, events and nano POSIX; civil groups Gregorian,
 arithmetic, calendars, clock, nano clock, offsets and nano local; interpretation groups
 zones, patterns, recurrence, descriptions and interchange. The runner builds each selected suite
 once and uses `--target=NAME` for each member's examples, replay and search.
 Property packages keep their pure generators and checks beside reusable
 `*Target.roc` modules, with no duplicated examples.
-`dependency.json` records the platform directory, relative to the repository
-root, and the roc-star revision measured. The runner checks that every target
-names that path and records the digest of the checkout's host library with the
-evidence. Pin the release URL and archive digest here once roc-star is released.
+`dependency.json` records the platform bundle URL, archive SHA-256 and source
+revision. The runner checks every declaration against that URL and includes
+the archive digest in the evidence.
 
 Targets encode semantic laws against independently written bounded models.
 Readable boundary examples use `Fuzz.example` beside each app declaration;

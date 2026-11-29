@@ -382,12 +382,10 @@ notices in generated reference output. Cached replay uses no network service.
 
 The three fuzz applications under `tests/core_suite/`, `tests/civil_suite/` and
 `tests/interpretation_suite/` run on the
-[roc-star](https://github.com/lukewilliamboswell/roc-star) platform. roc-star has
-no release yet, so every root and property package names a checkout of it beside
-this repository, `../roc-fuzz/platform/main.roc` from the repository root, and
-`tests/fuzz/dependency.json` records that path and the revision measured. Clone
-roc-star there (the directory keeps its former name) and build its host library
-for your target before building the fuzz targets. They import reusable property packages from the semantic target directories.
+[roc-star](https://github.com/lukewilliamboswell/roc-star) platform. Roc fetches
+the released bundle named in each root and property package. The bundle URL,
+archive SHA-256 and source revision are in `tests/fuzz/dependency.json`.
+The suites import reusable property packages from the semantic target directories.
 Each suite compiles once per invocation; members retain independent examples,
 corpora, allocation baselines and reports. Corpus and dependency metadata live under `tests/fuzz/`.
 `scripts/fuzz.roc` is their single runner. Set `ROC_NIGHTLY` to select a package compiler:
@@ -403,8 +401,8 @@ blueprint run fuzz -- --operation lifecycle
 
 The full integration gate includes curated replay and 100-run/1-second searches
 for each semantic target (seed 1); the standalone runner defaults to
-10,000 runs and 5 seconds. Both include named examples, exact allocation
-baselines, and the deliberately failing harness lifecycle. Searches
+10,000 runs and 5 seconds. Both include named examples, allocation
+ceilings, and the deliberately failing harness lifecycle. Searches
 also bound raw inputs to 256 bytes, RSS to 256 MB, and each target call to two
 seconds. Builds, corpora, failure artifacts, and logs stay under `.roc-time-tmp/`
 by default; `ROC_TIME_TMPDIR` selects a different disposable working directory.
@@ -416,7 +414,8 @@ See [target domains and corpus provenance](tests/fuzz/README.md).
 Targets declare readable boundary examples in source and retain discovered
 regressions as named binary witnesses. Campaign seeds come from roc-star's
 prepared named examples; synthetic starter files are unnecessary. The runner requires
-complete metrics, passing trace rules, a matched baseline and nonzero accepted
+complete metrics, passing trace rules, allocation counts within the baseline
+ceilings and nonzero accepted
 exploration counts from `roc-star-quality/2` reports. Ordinary checks never update
 `tests/fuzz/baselines/`. For an intentional change, review the observations and run
 `blueprint run fuzz -- --operation accept --targets NAME`, then review the baseline
@@ -777,8 +776,8 @@ construction. Sized workloads repeat one operation over n prepared inputs, or
 vary the number of transitions in a synthetic zone, so `bench` reports the
 cost per item and how it grows. They measure retired instructions, time and
 exact allocations, and attribute them to functions; use them to find and
-check a cost before the comparative benchmarks above. They need the roc-star
-checkout described under [Tests](#tests) and are not part of the gate.
+check a cost before the comparative benchmarks above. Run these workloads
+separately from the contributor gate.
 
 ```sh
 roc build --debug benchmarks/star/main.roc --output=.roc-time-tmp/star-bench

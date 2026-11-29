@@ -1,6 +1,7 @@
 {
   "name": "roc-star",
-  "version": "unreleased",
-  "revision": "402891fbe77628a3616e4ba4b9d4a763855a394e",
-  "path": "../roc-fuzz/platform"
+  "version": "0.9.0-rc1",
+  "revision": "53491804721a0c8f9b106450220a7a2c5d64a28f",
+  "url": "https://github.com/lukewilliamboswell/roc-star/releases/download/0.9.0-rc1/47WEERg4Tv2vSQ2YZhenqkxy2TEE38sJpfUkX1UgsRR8.tar.zst",
+  "sha256": "b14963b02642ba07638876f10a590c19f0a758dac93528ecb72a9773dbba63a6"
 }

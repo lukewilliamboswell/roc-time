@@ -12,14 +12,10 @@ import src/FuzzEvidence
 import src/FuzzOptions
 import src/Script
 
-# roc-star has no release yet: every target names the sibling checkout's
-# platform directory given in tests/fuzz/dependency.json, relative to the
-# repository root. The platform identity recorded with evidence is the digest
-# of that checkout's host library for the measured target. Pin the release URL
-# and its archive digest instead once roc-star is released.
-Dependency : { name : Str, version : Str, revision : Str, path : Str }
+# Every target names the content-addressed platform bundle fetched by Roc.
+Dependency : { name : Str, version : Str, revision : Str, url : Str, sha256 : Str }
 
-Context : { compiler : Str, version : Str, target : Str, work : Path, dependency : Dependency, platform_sha256 : Str, host : (Str, Str) }
+Context : { compiler : Str, version : Str, target : Str, work : Path, dependency : Dependency, host : (Str, Str) }
 
 main! : List(OsStr) => Try({}, _)
 main! = |args| {
@@ -119,29 +115,27 @@ prepare! = || {
 	Path.create_all!(work)?
 	dependency : Dependency
 	dependency = Json.parse(Path.read_utf8!("tests/fuzz/dependency.json")?)?
-	if !Path.exists!(Path.utf8("${dependency.path}/main.roc"))? {
-		return Script.fail!("roc-star platform not found at ${dependency.path}; check out roc-star beside this repository")
-	}
-	platform_sha256 = hash_file!(Path.utf8("${dependency.path}/targets/${target}/libhost.a"))?
-	context = { compiler: OsStr.display(nightly.program()), version, target, work, dependency, platform_sha256, host }
-	# Each root and property package sits two directories below the root.
-	header = "star: platform \"../../${dependency.path}/main.roc\""
+	context = { compiler: OsStr.display(nightly.program()), version, target, work, dependency, host }
+	header = "star: platform \"${dependency.url}\""
 	for name in FuzzOptions.builds(FuzzOptions.names).concat(["lifecycle", "lifecycle_fixed"]).concat(FuzzOptions.spec_roots) {
 		source = Path.read_utf8!(Path.utf8("tests/${name}/main.roc"))?
 		declared = source.split_on("platform \"").len()
 		if declared != 2 or !source.contains(header) {
-			return Script.fail!("${name}: expected the bound roc-star platform path")
+			return Script.fail!("${name}: expected the pinned roc-star platform URL")
 		}
 	}
 	for name in FuzzOptions.names {
 		source = Path.read_utf8!(Path.utf8("tests/${name}/package.roc"))?
 		if !source.contains(header) {
-			return Script.fail!("${name}: expected the bound roc-star platform path")
+			return Script.fail!("${name}: expected the pinned roc-star platform URL")
 		}
+	}
+	if !Path.read_utf8!("benchmarks/star/main.roc")?.contains(header) {
+		return Script.fail!("benchmarks/star: expected the pinned roc-star platform URL")
 	}
 	Script.info!({
 		label: "FUZZ",
-		message: "${version}; LLVM speed --fuzz --no-cache; target=${target}; roc-star=${dependency.version} (${dependency.revision}, host ${platform_sha256})",
+		message: "${version}; LLVM speed --fuzz --no-cache; target=${target}; roc-star=${dependency.version} (${dependency.revision}, archive ${dependency.sha256})",
 	})?
 	Ok(context)
 }
@@ -333,7 +327,7 @@ campaign! = |context, { name, binary, options }| {
 	metadata = {
 		compiler: context.version,
 		platform_info: context.dependency,
-		platform_sha256: context.platform_sha256,
+		platform_sha256: context.dependency.sha256,
 		host: [context.host.0, context.host.1],
 		runner_sha256: hash_file!("scripts/fuzz.roc")?,
 		options_sha256: hash_file!("scripts/src/FuzzOptions.roc")?,
@@ -354,7 +348,7 @@ campaign! = |context, { name, binary, options }| {
 	report_dir = Path.join(session, "quality")
 	baseline = Path.absolute!("tests/fuzz/baselines/${name}.json")?
 	_ = run_command!({
-		args: [Path.display(binary)].concat(FuzzOptions.selection(name)).concat(["run", Path.display(corpus), "--report-dir=${Path.display(report_dir)}", "--baseline=${Path.display(baseline)}", "--profile=speed", "--source-revision=${Script.command("git").output!(["rev-parse", "HEAD"])?}", "--roc-version=${context.version}", "--platform-release=${context.dependency.version}", "--platform-sha256=${context.platform_sha256}", "--runs=${options.runs.to_str()}", "--time=${options.seconds.to_str()}", "--seed=${options.seed.to_str()}", "--max-input-size=256", "--memory-limit=256", "--timeout=2"]),
+		args: [Path.display(binary)].concat(FuzzOptions.selection(name)).concat(["run", Path.display(corpus), "--report-dir=${Path.display(report_dir)}", "--baseline=${Path.display(baseline)}", "--profile=speed", "--source-revision=${Script.command("git").output!(["rev-parse", "HEAD"])?}", "--roc-version=${context.version}", "--platform-release=${context.dependency.version}", "--platform-sha256=${context.dependency.sha256}", "--runs=${options.runs.to_str()}", "--time=${options.seconds.to_str()}", "--seed=${options.seed.to_str()}", "--max-input-size=256", "--memory-limit=256", "--timeout=2"]),
 		cwd: session,
 		timeout_ms: (options.seconds + 30) * 1000,
 		expected_exit: 0,
@@ -365,7 +359,7 @@ campaign! = |context, { name, binary, options }| {
 		{
 			directory: report_dir,
 			target: FuzzOptions.member(name),
-			baseline: Matched,
+			baseline: WithinBaseline,
 			exploration: RequireAcceptedInput,
 		},
 	)?
@@ -506,7 +500,7 @@ run_examples! = |context, { name, binary, action }| {
 			target: FuzzOptions.member(name),
 			baseline: match action {
 				AcceptBaseline => Accepted
-				CheckBaseline => Matched
+				CheckBaseline => WithinBaseline
 			},
 			exploration: NotRequested,
 		},
@@ -583,7 +577,7 @@ check_baseline_controls! = |context| {
 		{
 			directory: missing_report,
 			target: FuzzOptions.member("clock"),
-			baseline: Matched,
+			baseline: WithinBaseline,
 			exploration: NotRequested,
 		},
 	) {
