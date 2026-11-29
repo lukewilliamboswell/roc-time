@@ -1094,6 +1094,8 @@ expect {
 	second = 1000000
 	validity = PosixSpan.new({ start: point(-100 * second), end: point(200 * second) })?
 	offsets = [5.I32, -3, 4, 4, -5, 2]
+	# Preserve the public constructor's alias in Roc's API extraction.
+	transitions : List(ZoneRules.Transition)
 	transitions = offsets.map_with_index(|offset, index| { at: point((index.to_i64_wrap() * 20 + 10) * second), offset: FixedOffset.from_seconds(offset) })
 	rules = ZoneRules.Provider.new_bounded({ name: "Synthetic/Steps", version: "v1", validity, initial: FixedOffset.from_seconds(0), transitions, bounds: { minimum: -5, maximum: 5 } })?
 	var $agree = Bool.True
