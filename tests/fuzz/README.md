@@ -7,16 +7,16 @@ are described in [the local recurrence evidence](../local_recurrence/README.md).
 
 The test roots `tests/core_suite/main.roc`, `tests/civil_suite/main.roc` and
 `tests/interpretation_suite/main.roc` combine eighteen properties using
-[roc-fuzz 0.8.0](https://github.com/lukewilliamboswell/roc-fuzz/releases/tag/0.8.0).
+[roc-star](https://github.com/lukewilliamboswell/roc-star).
 Core groups precision, spans, coverage, retention, events and nano POSIX; civil groups Gregorian,
 arithmetic, calendars, clock, nano clock, offsets and nano local; interpretation groups
 zones, patterns, recurrence, descriptions and interchange. The runner builds each selected suite
 once and uses `--target=NAME` for each member's examples, replay and search.
 Property packages keep their pure generators and checks beside reusable
 `*Target.roc` modules, with no duplicated examples.
-`dependency.json` records the release commit and independently verified SHA-256.
-The runner verifies the archive digest; targets keep the release URL directly.
-No local checkout or platform rebuild is required.
+`dependency.json` records the platform bundle URL, archive SHA-256 and source
+revision. The runner checks every declaration against that URL and includes
+the archive digest in the evidence.
 
 Targets encode semantic laws against independently written bounded models.
 Readable boundary examples use `Fuzz.example` beside each app declaration;
@@ -34,7 +34,7 @@ evidence. See [baseline scope and reproduction](baselines/README.md).
 ## Deterministic models and proofs
 
 The integration gate runs these roots with `roc test PATH --no-cache`.
-Roots that use roc-fuzz share the platform pin. Outcome checks through the
+Roots that use roc-star share the platform binding. Outcome checks through the
 public package accompany the symbolic arithmetic and finite histories.
 
 | Root | Contract and domain |

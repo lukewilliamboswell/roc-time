@@ -1,4 +1,4 @@
-import fuzz.Fuzz
+import star.Fuzz
 import CoverageCase
 import "../fuzz/corpus/coverage/subtraction-inner-loop-stop" as regression_0 : List(U8)
 

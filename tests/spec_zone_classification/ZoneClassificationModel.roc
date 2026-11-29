@@ -1,4 +1,4 @@
-import fuzz.Model
+import star.Model
 import time.FixedOffset
 import time.PosixBoundary
 import time.PosixSpan
@@ -146,16 +146,16 @@ ZoneClassificationModel :: [].{
 	machine : Model.Machine(World, Action)
 	machine = {
 		init: { active: initial, saved: initial, valid: True },
-		actions,
+		enabled: actions,
 		step,
 		rules: [
 			Model.always("work, capacity and limit reason agree with the projected prefix", |world| world.valid),
 			Model.always("both branches still reach the exact fold with both gap witnesses", |world| can_finish(world.active) and can_finish(world.saved)),
-			Model.sometimes_step("shrinking below a retained match and gap stops before another segment", |{ before, action, after: _ }|
+			Model.step_sometimes("shrinking below a retained match and gap stops before another segment", |{ before, event: action, after: _ }|
 				before.active.prefix == 2 and action == Read({ max_segments: 1, max_candidates: 1 })),
-			Model.sometimes_step("a full buffer advances past an empty segment but blocks the next gap", |{ before, action, after }|
+			Model.step_sometimes("a full buffer advances past an empty segment but blocks the next gap", |{ before, event: action, after }|
 				before.active.prefix == 2 and action == Read({ max_segments: 2, max_candidates: 2 }) and after.active.prefix == 3),
-			Model.sometimes_step("an older mixed-evidence cursor resumes after completion", |{ before, action, after }|
+			Model.step_sometimes("an older mixed-evidence cursor resumes after completion", |{ before, event: action, after }|
 				action == Restore and before.active.prefix == 6 and after.active.prefix == 2),
 		],
 	}

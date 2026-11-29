@@ -1,4 +1,4 @@
-import fuzz.Fuzz
+import star.Fuzz
 import time.ZoneSnapshot.Boundary as ResolvedBoundary
 import time.ZoneSnapshot.Selection as ResolvedSelection
 import time.Coverage

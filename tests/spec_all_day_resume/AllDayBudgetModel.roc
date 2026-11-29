@@ -1,4 +1,4 @@
-import fuzz.Model
+import star.Model
 import time.Calendar
 import time.Coverage
 import time.FixedOffset
@@ -136,13 +136,13 @@ AllDayBudgetModel :: [].{
 	machine : Model.Machine(World, Action)
 	machine = {
 		init: { path: [], cursor: initial, saved: initial, remaining: 0, finished: False, valid: True },
-		actions,
+		enabled: actions,
 		step,
 		rules: [
 			Model.always("one batch shares work and every resume preserves the pending date", |world| world.valid),
-			Model.sometimes_step("a zero-output call preserves a partially interpreted date in both branches", |{ before, action, after }|
+			Model.step_sometimes("a zero-output call preserves a partially interpreted date in both branches", |{ before, event: action, after }|
 				before.remaining == 1 and before.path.last() == Ok(HoldOutput) and action == Finish and after.valid),
-			Model.sometimes_step("next can finish the pending event without date work", |{ before, action, after }|
+			Model.step_sometimes("next can finish the pending event without date work", |{ before, event: action, after }|
 				before.remaining == 1 and action == ReadOneSegment and after.finished and after.valid),
 		],
 	}

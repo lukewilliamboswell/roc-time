@@ -204,7 +204,7 @@ A new nightly can fail the gate with no fault in the change under review. Compar
 with the default branch and the latest nightly compatibility run before treating
 a failure as a regression.
 
-Property-based testing with [roc-fuzz](https://github.com/lukewilliamboswell/roc-fuzz)
+Property-based testing with [roc-star](https://github.com/lukewilliamboswell/roc-star)
 is a core development method for temporal semantics, alongside fixed fixtures,
 compile-failure tests, and executable examples. It exercises semantic laws and
 independent reference models, with discovered failures preserved as regressions.
@@ -381,9 +381,11 @@ notices in generated reference output. Cached replay uses no network service.
 
 
 The three fuzz applications under `tests/core_suite/`, `tests/civil_suite/` and
-`tests/interpretation_suite/` use the content-addressed
-[roc-fuzz 0.8.0 release](https://github.com/lukewilliamboswell/roc-fuzz/releases/tag/0.8.0).
-They import reusable property packages from the semantic target directories.
+`tests/interpretation_suite/` run on the
+[roc-star](https://github.com/lukewilliamboswell/roc-star) platform. Roc fetches
+the released bundle named in each root and property package. The bundle URL,
+archive SHA-256 and source revision are in `tests/fuzz/dependency.json`.
+The suites import reusable property packages from the semantic target directories.
 Each suite compiles once per invocation; members retain independent examples,
 corpora, allocation baselines and reports. Corpus and dependency metadata live under `tests/fuzz/`.
 `scripts/fuzz.roc` is their single runner. Set `ROC_NIGHTLY` to select a package compiler:
@@ -399,8 +401,8 @@ blueprint run fuzz -- --operation lifecycle
 
 The full integration gate includes curated replay and 100-run/1-second searches
 for each semantic target (seed 1); the standalone runner defaults to
-10,000 runs and 5 seconds. Both include named examples, exact allocation
-baselines, and the deliberately failing harness lifecycle. Searches
+10,000 runs and 5 seconds. Both include named examples, allocation
+ceilings, and the deliberately failing harness lifecycle. Searches
 also bound raw inputs to 256 bytes, RSS to 256 MB, and each target call to two
 seconds. Builds, corpora, failure artifacts, and logs stay under `.roc-time-tmp/`
 by default; `ROC_TIME_TMPDIR` selects a different disposable working directory.
@@ -410,10 +412,11 @@ the compiler/platform for each host. Other hosts explicitly report fuzzing as un
 See [target domains and corpus provenance](tests/fuzz/README.md).
 
 Targets declare readable boundary examples in source and retain discovered
-regressions as named binary witnesses. Campaign seeds come from roc-fuzz's
+regressions as named binary witnesses. Campaign seeds come from roc-star's
 prepared named examples; synthetic starter files are unnecessary. The runner requires
-complete metrics, passing trace rules, a matched baseline and nonzero accepted
-exploration counts from `roc-fuzz-quality/2` reports. Ordinary checks never update
+complete metrics, passing trace rules, allocation counts within the reviewed
+ceilings and nonzero accepted exploration counts from `roc-star-quality/2`
+reports. Ordinary checks never update
 `tests/fuzz/baselines/`. For an intentional change, review the observations and run
 `blueprint run fuzz -- --operation accept --targets NAME`, then review the baseline
 diff and replay the gate. Missing baselines fail repository policy even when the
@@ -428,7 +431,7 @@ The integration gate runs these checks with the package compiler. See the
 between `Model`, `Solve`, and generated properties.
 
 For a saved failure, run these commands from a directory under `.roc-time-tmp/`
-so the runner's own `.roc-fuzz/` artifacts remain disposable. `TARGET` and
+so the runner's own `.roc-star/` artifacts remain disposable. `TARGET` and
 `INPUT` below denote the absolute executable and raw-input paths printed by the
 failed campaign:
 
@@ -764,6 +767,31 @@ to the documented input profiles and timing boundaries. Keep raw results under
 `.roc-time-tmp/`. The gate also runs
 `blueprint run check-wasm-timestamp-resource` to check exact coordinates and
 allocation calls for the wasm32 numeric-offset parser.
+
+### Cost and growth workloads
+
+`benchmarks/star/main.roc` holds roc-star `Bench` workloads for parsing,
+formatting, date arithmetic, sorting instants, zone lookups and coverage
+construction. Sized workloads repeat one operation over n prepared inputs, or
+vary the number of transitions in a synthetic zone, so `bench` reports the
+cost per item and how it grows. They measure retired instructions, time and
+exact allocations, and attribute them to functions; use them to find and
+check a cost before the comparative benchmarks above. Run these workloads
+separately from the contributor gate.
+
+```sh
+roc build --debug benchmarks/star/main.roc --output=.roc-time-tmp/star-bench
+.roc-time-tmp/star-bench bench --output=.roc-time-tmp/star-bench-report --agent
+.roc-time-tmp/star-bench bench 'resolve in a zone of n transitions' --output=.roc-time-tmp/star-bench-report --agent
+```
+
+Instruction counts repeat closely from run to run; compare them before and
+after a change. Each run also carries about 200 instructions and several tens
+of nanoseconds of measurement overhead, so a run of a few hundred
+instructions mostly measures that overhead: repeat a tiny operation over a list
+instead of timing one call. An allocation above a few tens of kilobytes is
+mapped and unmapped by the platform's allocator on every run, and the kernel's
+work is counted with the operation's.
 
 ## Compilers and releases
 

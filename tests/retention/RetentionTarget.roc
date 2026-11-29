@@ -1,4 +1,5 @@
-import fuzz.Fuzz
+import star.Star
+import star.Fuzz
 import time.Coverage
 import time.PosixBoundary
 import time.PosixSpan
@@ -48,7 +49,7 @@ coverage! = |count| {
 		$index = $index + 1
 	}
 	slice = $backing.sublist({ start: 1, len: count })
-	observed = Fuzz.measure!(
+	observed = Star.measure!(
 		"sorted coverage retained",
 		|| {
 			coverage = Coverage.from_sorted_spans(slice) ?? crash "sorted fixture"
@@ -69,7 +70,7 @@ coverage! = |count| {
 zone! : Str, U64 => {}
 zone! = |name, count| {
 	data = Database.get(name) ?? crash "pinned IANA fixture"
-	observed = Fuzz.measure!(
+	observed = Star.measure!(
 		"loaded rules retained",
 		|| {
 			rules = ZoneRules.from_database(data) ?? crash "valid pinned fixture"
@@ -83,7 +84,7 @@ zone! = |name, count| {
 	check_growth!(observed.stats, count * 64 + 256)
 }
 
-check_growth! : Fuzz.Stats, U64 => {}
+check_growth! : Star.Stats, U64 => {}
 check_growth! = |stats, allowance| {
 	if stats.exit_live_bytes < stats.entry_live_bytes or
 		stats.exit_live_bytes - stats.entry_live_bytes > allowance {

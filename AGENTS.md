@@ -64,7 +64,7 @@ At completion, incorporate only newly established architectural contracts into `
 
 ## Property-based testing
 
-[roc-fuzz](https://github.com/lukewilliamboswell/roc-fuzz) is the default property-based testing platform for temporal implementation work. For changes to temporal semantics, add or extend a test root under `tests/` through the real public modules. Where generated testing is unsuitable, explain the alternative executable evidence. The platform release URL and integrity metadata are pinned in `tests/fuzz/dependency.json`; each fuzz test must use that exact URL. Update the pin and test declarations together when deliberately upgrading the dependency. `scripts/fuzz.roc` is the single runner for builds, replay, bounded searches, and failure-lifecycle checks. See [contributor guide](CONTRIBUTING.md#tests) for commands.
+[roc-star](https://github.com/lukewilliamboswell/roc-star) is the default property-based testing platform for temporal implementation work. For changes to temporal semantics, add or extend a test root under `tests/` through the real public modules. Where generated testing is unsuitable, explain the alternative executable evidence. `tests/fuzz/dependency.json` records the platform bundle URL, archive SHA-256 and source revision; every roc-star declaration must use that URL. Update the record and test declarations together when deliberately upgrading the dependency. `scripts/fuzz.roc` is the single runner for builds, replay, bounded searches, and failure-lifecycle checks. See [contributor guide](CONTRIBUTING.md#tests) for commands.
 
 Treat newly discovered invariants as executable properties. A finding from a code
 review, bug report, or failed experiment should name the general law, the inputs
@@ -83,7 +83,7 @@ executable evidence that checks it.
 - Generate useful valid inputs directly and deliberately include signed limits, adjacent endpoints, empty collections, duplicates, and touching/overlapping spans as applicable. Exercise owned, shared, and sliced collections where ownership can affect behavior. Small exhaustive models complement exploration across the full supported range.
 - Test malformed public inputs for the required structured errors. Reject a generated input only when it is outside the property's domain; do not discard expected error paths or turn ordinary public errors into harness crashes.
 - Check inverse and round-trip preconditions explicitly. Checked arithmetic may overflow in an intermediate step; clamped calendar arithmetic is not invertible; semantic round trips need not preserve source spelling. Pair algebraic laws with independent models or sourced fixtures so mutually consistent bugs can be detected.
-- Reproduce and minimize failures, then preserve a readable deterministic regression using public APIs. Retain useful minimized raw inputs with target/generator, compiler, and roc-fuzz revisions needed for replay. Keep disposable campaigns, binaries, downloads, and raw exploratory output under `.roc-time-tmp/`; curated regression inputs and their provenance belong in versioned tests.
+- Reproduce and minimize failures, then preserve a readable deterministic regression using public APIs. Retain useful minimized raw inputs with target/generator, compiler, and roc-star revisions needed for replay. Keep disposable campaigns, binaries, downloads, and raw exploratory output under `.roc-time-tmp/`; curated regression inputs and their provenance belong in versioned tests.
 - Run affected targets with explicit finite budgets and replay their saved regressions. Record exact commands, revisions, backend/target, seed, budgets, and results. Normal CI must build targets, replay curated regressions, and run bounded searches on supported hosts; longer campaigns supplement that gate, with unfinished automation work tracked in an active plan. Unsupported hosts and failed setup remain explicit limitations.
 
 Fuzzing supplements fixed fixtures, compile-failure checks, public examples, and resource measurements. A passing campaign establishes evidence for its tested properties and budget, not exhaustive correctness, allocation bounds, or portability to untested backends.
@@ -94,7 +94,7 @@ Fuzzing supplements fixed fixtures, compile-failure checks, public examples, and
   miss. Identify the entry point that owns the contract, the facts it accepts,
   its structured errors and its observable result. Derive expectations from
   the contract using an independent representation or a different calculation.
-- Use roc-fuzz `Model` for interactions across calls. List actions, reachable
+- Use roc-star `Model` for interactions across calls. List events, reachable
   configurations and history bounds. Require meaningful goals and check
   whether the search exhausted the domain. Review shortest goal witnesses
   to check that they exercise the intended interaction. The state key must preserve every
@@ -132,7 +132,7 @@ Fuzzing supplements fixed fixtures, compile-failure checks, public examples, and
   caller that uses them, such as a dictionary keyed by declaration identity.
   For `Incomplete` input, exhibit a valid completion within the remaining
   budget and check the adjacent budget where the completion cannot fit.
-- Use roc-fuzz `Solve` for fixed-width arithmetic. State the signedness,
+- Use roc-star `Solve` for fixed-width arithmetic. State the signedness,
   widths, preconditions and conflict budget. Check the exact verdict and pass
   concrete boundary cases or solver witnesses through the public API. When a
   proof encodes an arithmetic term separately, record how the public check

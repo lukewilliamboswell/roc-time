@@ -1,0 +1,22 @@
+= roc-time 0.6.1
+
+== Faster zone resolution
+
+* Resolving a local label to possible instants or applying an occurrence policy
+  searches only the segments that could contain a matching instant. Gap and
+  fold results and the work budgets of resumable classification are unchanged.
+
+== Verification
+
+* The property suites, models, proofs and benchmark workloads use the published
+  roc-star 0.9.0-rc1 platform. Allocation checks accept improvements within
+  the reviewed ceilings.
+* The release uses Roc nightly-2026-11-27-f79ae91.
+
+== Use this release
+
+The core package is available at {package-url}.
+The optional zone database package is available at {tzdb-url}.
+
+Download the examples archive to run the applications against these package
+URLs. This release also includes versioned API documentation and the PDF manual.

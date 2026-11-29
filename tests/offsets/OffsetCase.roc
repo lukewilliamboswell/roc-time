@@ -1,5 +1,5 @@
 import time.ICalendar.DateTime as ICalDateTime
-import fuzz.Fuzz
+import star.Fuzz
 import time.FixedOffset
 import time.PosixBoundary
 import time.PosixSpan

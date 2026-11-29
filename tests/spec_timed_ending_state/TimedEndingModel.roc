@@ -1,4 +1,4 @@
-import fuzz.Model
+import star.Model
 import time.Calendar
 import time.ClockTime
 import time.FixedOffset
@@ -165,13 +165,13 @@ TimedEndingModel :: [].{
 	machine : Model.Machine(World, Action)
 	machine = {
 		init: { path: [], phase: Unopened, valid: True },
-		actions,
+		enabled: actions,
 		step,
 		rules: [
 			Model.always("budgets preserve the pending ending, its anchor, and the queued override", |world| world.valid),
-			Model.sometimes_step("a retained fold ends after a shrink and a full-capacity retry", |{ after, .. }|
+			Model.step_sometimes("a retained fold ends after a shrink and a full-capacity retry", |{ after, .. }|
 				after.valid and after.path == [Open(FoldEnding), Shrink, KeepCapacity, Finish]),
-			Model.sometimes_step("a saved gap completes at capacity after output was withheld", |{ after, .. }|
+			Model.step_sometimes("a saved gap completes at capacity after output was withheld", |{ after, .. }|
 				after.valid and after.path == [Open(GapEnding), HoldOutput, KeepCapacity]),
 		],
 	}

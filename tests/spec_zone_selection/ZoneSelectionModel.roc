@@ -1,4 +1,4 @@
-import fuzz.Model
+import star.Model
 import time.Calendar
 import time.ClockTime
 import time.Coverage
@@ -209,12 +209,12 @@ ZoneSelectionModel :: [].{
 	machine : Model.Machine(World, Action)
 	machine = {
 		init: { active: initial, saved: initial, observed: Idle },
-		actions,
+		enabled: actions,
 		step,
 		rules: [
-			Model.always_step(
+			Model.step_always(
 				"segment work, buffer size, limit and final spans agree with the timeline prefixes",
-				|{ before: _, action: _, after }|
+				|{ before: _, event: _, after }|
 					match after.observed {
 						Idle => True
 						Batch(batch) => batch.actual == batch.expected
@@ -222,20 +222,20 @@ ZoneSelectionModel :: [].{
 			),
 			Model.always("both live branches finish from their own prefix with the original context", |world|
 				can_finish(world.active) and can_finish(world.saved)),
-			Model.sometimes_step(
+			Model.step_sometimes(
 				"a smaller cap stops a live buffer before doing any work",
-				|{ before, action, after: _ }| match action {
+				|{ before, event: action, after: _ }| match action {
 					Read(limits) => coverage_at(before.active.prefix).len() > limits.max_members and limits.max_segments > 0
 					_ => False
 				},
 			),
-			Model.sometimes_step("a touching segment merges at capacity", |{ before, action, after }|
+			Model.step_sometimes("a touching segment merges at capacity", |{ before, event: action, after }|
 				before.active.prefix == 1 and after.active.prefix == 2 and action == Read({ max_segments: 1, max_members: 1 })),
-			Model.sometimes_step("an empty segment still costs work before the last fold branch", |{ before, action, after }|
+			Model.step_sometimes("an empty segment still costs work before the last fold branch", |{ before, event: action, after }|
 				before.active.prefix == 3 and after.active.prefix == 4 and action == Read({ max_segments: 1, max_members: 2 })),
-			Model.sometimes_step("an attempted fold branch costs work and remains pending at capacity", |{ before, action, after }|
+			Model.step_sometimes("an attempted fold branch costs work and remains pending at capacity", |{ before, event: action, after }|
 				before.active.prefix == 3 and after.active.prefix == 4 and action == Read({ max_segments: 2, max_members: 2 })),
-			Model.sometimes_step("an earlier nonempty fork resumes after the active branch finished", |{ before, action, after }|
+			Model.step_sometimes("an earlier nonempty fork resumes after the active branch finished", |{ before, event: action, after }|
 				action == Restore and before.active.prefix == timeline.len() and after.active.prefix > 0),
 		],
 	}

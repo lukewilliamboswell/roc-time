@@ -1,7 +1,7 @@
 {
-  "name": "roc-fuzz",
-  "version": "0.8.0",
-  "revision": "f06ab8dbfd9a49604cb9d612b0a6fc7205af09a0",
-  "url": "https://github.com/lukewilliamboswell/roc-fuzz/releases/download/0.8.0/BUNcJDHxCd7xLVSe3WBioyXqR6tm1MqXwzwGgtnmqK43.tar.zst",
-  "sha256": "8d7a2df0c33658e33968e774f9b62669a290fbbf05d477982458a382b89fa664"
+  "name": "roc-star",
+  "version": "0.9.0-rc1",
+  "revision": "53491804721a0c8f9b106450220a7a2c5d64a28f",
+  "url": "https://github.com/lukewilliamboswell/roc-star/releases/download/0.9.0-rc1/47WEERg4Tv2vSQ2YZhenqkxy2TEE38sJpfUkX1UgsRR8.tar.zst",
+  "sha256": "b14963b02642ba07638876f10a590c19f0a758dac93528ecb72a9773dbba63a6"
 }

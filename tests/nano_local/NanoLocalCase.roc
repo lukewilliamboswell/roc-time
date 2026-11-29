@@ -2,7 +2,7 @@ import time.Calendar
 import time.Calendar.CivilDay as CivilDay
 import time.Nanosecond.ClockTime as NanoClockTime
 import time.Nanosecond.LocalDateTime as NanoLocalDateTime
-import fuzz.Fuzz
+import star.Fuzz
 
 NanoLocalCase := { number : I64 }.{
 	parser_for : _

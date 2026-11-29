@@ -1,4 +1,4 @@
-import fuzz.Model
+import star.Model
 import time.Calendar
 import time.ClockTime
 import time.FixedOffset
@@ -156,13 +156,13 @@ TimedCursorModel :: [].{
 	machine : Model.Machine(World, Action)
 	machine = {
 		init: { history: [], phase: Unopened, policy: First, valid: True },
-		actions,
+		enabled: actions,
 		step,
 		rules: [
 			Model.always("pending zone work and matches survive budget changes", |world| world.valid),
-			Model.sometimes_step("the next call can resolve Last after shrinking a retained rule start", |{ before, action, after }| action == Resolve and after.valid and before.history == [Open({ origin: RuleStart, policy: Last }), FirstSegment, Shrink]),
-			Model.sometimes_step("an inclusion can resume after changing both capacities", |{ before, action, after }| action == Resolve and after.valid and before.history == [Open({ origin: EarlyInclusion, policy: First }), FirstSegment, NoZoneWork, NoSpareSlot, Shrink]),
-			Model.sometimes_step("resuming an inclusion can still report ambiguity", |{ before, action, after }| action == Resolve and after.valid and before.history == [Open({ origin: EarlyInclusion, policy: RequireUnique }), FirstSegment, Shrink]),
+			Model.step_sometimes("the next call can resolve Last after shrinking a retained rule start", |{ before, event: action, after }| action == Resolve and after.valid and before.history == [Open({ origin: RuleStart, policy: Last }), FirstSegment, Shrink]),
+			Model.step_sometimes("an inclusion can resume after changing both capacities", |{ before, event: action, after }| action == Resolve and after.valid and before.history == [Open({ origin: EarlyInclusion, policy: First }), FirstSegment, NoZoneWork, NoSpareSlot, Shrink]),
+			Model.step_sometimes("resuming an inclusion can still report ambiguity", |{ before, event: action, after }| action == Resolve and after.valid and before.history == [Open({ origin: EarlyInclusion, policy: RequireUnique }), FirstSegment, Shrink]),
 		],
 	}
 

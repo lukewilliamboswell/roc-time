@@ -17,6 +17,7 @@ FixtureHost := [].{
 			"Roc compiler version nightly-2026-11-23-b5c77fc",
 			"Roc compiler version nightly-2026-11-24-ff5e544",
 			"Roc compiler version nightly-2026-11-25-d5a4f1e",
+			"Roc compiler version nightly-2026-11-27-f79ae91",
 		]
 		if (mode == "dev" and affected_nightlies.contains(version)) ["--specialize=yes"] else []
 	}

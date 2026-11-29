@@ -1,4 +1,4 @@
-import fuzz.Model
+import star.Model
 import time.Calendar
 import time.Evidence.Calendar as CalendarEvidence
 import time.Evidence.CalendarQuery as CalendarQuery
@@ -192,19 +192,19 @@ CalendarEvidenceModel :: [].{
 	machine : Model.Machine(World, Action)
 	machine = {
 		init: { history: [], current: empty, saved: empty, observed: { examined: 0, status: Limited }, valid: True, finished: False },
-		actions,
+		enabled: actions,
 		step,
 		rules: [
 			Model.always("status and examined counts agree with the independent decision prefix", |world| world.valid),
 			Model.at_rest("both retained branches can finish", |world| world.finished),
-			Model.sometimes_step("a zero-budget read yields without work", |{ action, after, before: _ }| action == Read(0) and after.observed == { examined: 0, status: Limited }),
-			Model.sometimes_step("a hit followed by a miss stops before the end", |{ before, action, after }| before.history == [Open(FirstHit)] and action == Read(4) and after.observed == { examined: 2, status: Complete(Possible) }),
-			Model.sometimes_step("the same mixed result is found at the repeated civil second", |{ before, action, after }| before.history == [Open(AtFold)] and action == Read(4) and after.observed == { examined: 2, status: Complete(Possible) }),
-			Model.sometimes_step("an inclusive lower endpoint can be the last witness", |{ before, action, after }| before.history == [Open(LastHit)] and action == Read(4) and after.observed == { examined: 4, status: Complete(Possible) }),
-			Model.sometimes_step("an exclusive upper endpoint needs every miss", |{ before, action, after }| before.history == [Open(BeyondCells)] and action == Read(4) and after.observed == { examined: 4, status: Complete(Impossible) }),
-			Model.sometimes_step("the singleton needs one affirmative witness", |{ before, action, after }| before.history == [Open(Singleton)] and action == Read(1) and after.observed == { examined: 1, status: Complete(Definite) }),
-			Model.sometimes_step("a retained partial query finishes after the active query advances", |{ before, action, after }| action == Finish and after.valid and before.history.get(1) == Ok(Read(1)) and before.saved.oracle.remaining > before.current.oracle.remaining and before.current.oracle.remaining > 0),
-			Model.sometimes_step("the zone validity end rejects the point", |{ action, after, before: _ }| action == Open(OutsideValidity) and after.valid),
+			Model.step_sometimes("a zero-budget read yields without work", |{ event: action, after, before: _ }| action == Read(0) and after.observed == { examined: 0, status: Limited }),
+			Model.step_sometimes("a hit followed by a miss stops before the end", |{ before, event: action, after }| before.history == [Open(FirstHit)] and action == Read(4) and after.observed == { examined: 2, status: Complete(Possible) }),
+			Model.step_sometimes("the same mixed result is found at the repeated civil second", |{ before, event: action, after }| before.history == [Open(AtFold)] and action == Read(4) and after.observed == { examined: 2, status: Complete(Possible) }),
+			Model.step_sometimes("an inclusive lower endpoint can be the last witness", |{ before, event: action, after }| before.history == [Open(LastHit)] and action == Read(4) and after.observed == { examined: 4, status: Complete(Possible) }),
+			Model.step_sometimes("an exclusive upper endpoint needs every miss", |{ before, event: action, after }| before.history == [Open(BeyondCells)] and action == Read(4) and after.observed == { examined: 4, status: Complete(Impossible) }),
+			Model.step_sometimes("the singleton needs one affirmative witness", |{ before, event: action, after }| before.history == [Open(Singleton)] and action == Read(1) and after.observed == { examined: 1, status: Complete(Definite) }),
+			Model.step_sometimes("a retained partial query finishes after the active query advances", |{ before, event: action, after }| action == Finish and after.valid and before.history.get(1) == Ok(Read(1)) and before.saved.oracle.remaining > before.current.oracle.remaining and before.current.oracle.remaining > 0),
+			Model.step_sometimes("the zone validity end rejects the point", |{ event: action, after, before: _ }| action == Open(OutsideValidity) and after.valid),
 		],
 	}
 

@@ -12,6 +12,7 @@ import src/FuzzEvidence
 import src/FuzzOptions
 import src/Script
 
+# Every target names the content-addressed platform bundle fetched by Roc.
 Dependency : { name : Str, version : Str, revision : Str, url : Str, sha256 : Str }
 
 Context : { compiler : Str, version : Str, target : Str, work : Path, dependency : Dependency, host : (Str, Str) }
@@ -115,40 +116,26 @@ prepare! = || {
 	dependency : Dependency
 	dependency = Json.parse(Path.read_utf8!("tests/fuzz/dependency.json")?)?
 	context = { compiler: OsStr.display(nightly.program()), version, target, work, dependency, host }
-	archive = Path.join(work, "release-${dependency.version}.tar.zst")
-	if !Path.exists!(archive)? {
-		pending = Path.join(work, "release.download")
-		_ = run_command!({
-			args: ["curl", "--fail", "--location", "--retry", "2", dependency.url, "--output", Path.display(pending)],
-			cwd: Path.utf8("."),
-			timeout_ms: 90000,
-			expected_exit: 0,
-			log: Path.join(work, "download"),
-		})?
-		if hash_file!(pending)? != dependency.sha256 {
-			return Err(PlatformIntegrity)
-		}
-		Path.rename!(pending, archive)?
-	}
-	if hash_file!(archive)? != dependency.sha256 {
-		return Err(PlatformIntegrity)
-	}
+	header = "star: platform \"${dependency.url}\""
 	for name in FuzzOptions.builds(FuzzOptions.names).concat(["lifecycle", "lifecycle_fixed"]).concat(FuzzOptions.spec_roots) {
 		source = Path.read_utf8!(Path.utf8("tests/${name}/main.roc"))?
-		urls = source.split_on("fuzz: platform \"").drop_first(1).map(|part| part.split_on("\"").first() ?? "")
-		if urls != [dependency.url] {
-			return Script.fail!("${name}: expected exact pinned roc-fuzz URL")
+		declared = source.split_on("platform \"").len()
+		if declared != 2 or !source.contains(header) {
+			return Script.fail!("${name}: expected the pinned roc-star platform URL")
 		}
 	}
 	for name in FuzzOptions.names {
 		source = Path.read_utf8!(Path.utf8("tests/${name}/package.roc"))?
-		if !source.contains("fuzz: platform \"${dependency.url}\"") {
-			return Script.fail!("${name}: expected exact pinned roc-fuzz URL")
+		if !source.contains(header) {
+			return Script.fail!("${name}: expected the pinned roc-star platform URL")
 		}
+	}
+	if !Path.read_utf8!("benchmarks/star/main.roc")?.contains(header) {
+		return Script.fail!("benchmarks/star: expected the pinned roc-star platform URL")
 	}
 	Script.info!({
 		label: "FUZZ",
-		message: "${version}; LLVM speed --fuzz --no-cache; target=${target}; roc-fuzz=${dependency.version} (${dependency.revision})",
+		message: "${version}; LLVM speed --fuzz --no-cache; target=${target}; roc-star=${dependency.version} (${dependency.revision}, archive ${dependency.sha256})",
 	})?
 	Ok(context)
 }
@@ -340,6 +327,7 @@ campaign! = |context, { name, binary, options }| {
 	metadata = {
 		compiler: context.version,
 		platform_info: context.dependency,
+		platform_sha256: context.dependency.sha256,
 		host: [context.host.0, context.host.1],
 		runner_sha256: hash_file!("scripts/fuzz.roc")?,
 		options_sha256: hash_file!("scripts/src/FuzzOptions.roc")?,
@@ -371,7 +359,7 @@ campaign! = |context, { name, binary, options }| {
 		{
 			directory: report_dir,
 			target: FuzzOptions.member(name),
-			baseline: Matched,
+			baseline: WithinBaseline,
 			exploration: RequireAcceptedInput,
 		},
 	)?
@@ -512,7 +500,7 @@ run_examples! = |context, { name, binary, action }| {
 			target: FuzzOptions.member(name),
 			baseline: match action {
 				AcceptBaseline => Accepted
-				CheckBaseline => Matched
+				CheckBaseline => WithinBaseline
 			},
 			exploration: NotRequested,
 		},
@@ -522,10 +510,10 @@ run_examples! = |context, { name, binary, action }| {
 		label: "PASS",
 		message: "${name}: named examples and ${
 			match action {
-				AcceptBaseline => "explicitly accepted"
-				CheckBaseline => "matched"
+				AcceptBaseline => "explicitly accepted allocation baseline"
+				CheckBaseline => "allocations within the reviewed baseline"
 			}
-		} allocation baseline; ${Path.display(report_dir)}",
+		}; ${Path.display(report_dir)}",
 	})?
 	Ok(report_dir)
 }
@@ -589,7 +577,7 @@ check_baseline_controls! = |context| {
 		{
 			directory: missing_report,
 			target: FuzzOptions.member("clock"),
-			baseline: Matched,
+			baseline: WithinBaseline,
 			exploration: NotRequested,
 		},
 	) {

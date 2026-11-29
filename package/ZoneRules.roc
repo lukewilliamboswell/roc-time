@@ -195,15 +195,10 @@ ZoneRules :: {
 	}
 
 	## Complete classification only when every possible candidate is covered.
+	## Cost is a logarithmic transition lookup plus one step per segment that
+	## meets the label's candidate range under the offset bounds.
 	resolve : ZoneRules, LocalDateTime -> Try(Resolution, [OutsideValidity, OutOfRange])
-	resolve = |rules, local| {
-		cursor = ClassificationCursor.from_local(rules, local)?
-		batch = ClassificationCursor.collect(cursor, { max_segments: U64.highest, max_candidates: U64.highest })?
-		match batch.status {
-			Complete(value) => Ok(Classification.resolution(value))
-			Limited(_) => crash "Finite allocated zone table exhausted U64 limits"
-		}
-	}
+	resolve = |rules, local| Ok(Classification.resolution(classify_near(rules, local)?))
 
 	## A forward transition and its offsets before/after, retained as evidence of
 	## a skipped local interval containing the classified label.
@@ -423,12 +418,7 @@ ZoneRules :: {
 	## Choose explicitly; gaps never silently move to another local label.
 	resolve_occurrence : ZoneRules, { local : LocalDateTime, occurrence : OccurrencePolicy } -> Try(PosixBoundary, [Gap, Ambiguous, OffsetConflict, OutsideValidity, OutOfRange])
 	resolve_occurrence = |rules, { local, occurrence: policy }| {
-		cursor = ClassificationCursor.from_local(rules, local)?
-		batch = ClassificationCursor.collect(cursor, { max_segments: U64.highest, max_candidates: U64.highest })?
-		value = match batch.status {
-			Complete(result) => result
-			Limited(_) => crash "Finite zone classification exhausted U64"
-		}
+		value = classify_near(rules, local)?
 		match Classification.choose(value, { occurrence: policy, gap: RejectGap }) {
 			Ok(choice) => Ok(choice.boundary)
 			Err(AmbiguousGap) => crash "RejectGap does not choose gap transitions"
@@ -750,6 +740,71 @@ selected_span = |lower, upper, offset, start, end| {
 }
 
 # Source units are seconds; do not narrow before scaling or wrap at I64 limits.
+# Complete classification without a work budget. Every offset lies within the
+# bounds, so every candidate lies in [earliest, latest]: a segment that ends at
+# or before `earliest` or starts after `latest` yields neither a match nor gap
+# evidence. Start at the segment holding `earliest` and stop after the one
+# holding `latest`; the result equals collecting every segment from the start.
+classify_near : ZoneRules, LocalDateTime -> Try(ZoneRules.Classification, [OutsideValidity, OutOfRange])
+classify_near = |rules, local| {
+	earliest = FixedOffset.resolve(FixedOffset.from_seconds(rules.bounds.maximum), local)?
+	latest = FixedOffset.resolve(FixedOffset.from_seconds(rules.bounds.minimum), local)?
+	if earliest < PosixSpan.start(rules.validity) or latest >= PosixSpan.end(rules.validity) {
+		return Err(OutsideValidity)
+	}
+	var $low = 0.U64
+	var $high = rules.transitions.len()
+	while $low < $high {
+		mid = $low + ($high - $low) // 2
+		transition = rules.transitions.get(mid) ?? crash "ZoneRules.classify_near: midpoint is below transition count"
+		if transition.at <= earliest {
+			$low = mid + 1
+		} else {
+			$high = mid
+		}
+	}
+	var $index = $low
+	var $lower = PosixSpan.start(rules.validity)
+	var $offset = rules.initial
+	if $index > 0 {
+		previous = rules.transitions.get($index - 1) ?? crash "ZoneRules.classify_near: predecessor is in the table"
+		$lower = previous.at
+		$offset = previous.offset
+	}
+	var $matches = []
+	var $gaps = []
+	while $lower <= latest {
+		transition = rules.transitions.get($index)
+		upper = match transition {
+			Ok(entry) => entry.at
+			Err(_) => PosixSpan.end(rules.validity)
+		}
+		candidate = FixedOffset.resolve($offset, local)?
+		if candidate >= $lower and candidate < upper {
+			$matches = $matches.append(candidate)
+		}
+		match transition {
+			Ok(entry) => {
+				if candidate >= upper and FixedOffset.resolve(entry.offset, local)? < upper {
+					$gaps = $gaps.append({ at: upper, before: $offset, after: entry.offset })
+				}
+				$index = $index + 1
+				$lower = upper
+				$offset = entry.offset
+			}
+			Err(_) => {
+				$lower = PosixSpan.end(rules.validity)
+			}
+		}
+	}
+	resolution = match $matches {
+		[] => Gap
+		[only] => Unique(only)
+		_ => Fold($matches)
+	}
+	Ok({ rules, local, resolution, gaps: $gaps })
+}
+
 database_boundary : I64 -> Try(PosixBoundary, [OutOfRange])
 database_boundary = |seconds| match I128.to_i64_try(seconds.to_i128() * 1000000) {
 	Ok(micros) => Ok(PosixBoundary.from_microseconds(micros))
@@ -1027,4 +1082,42 @@ expect {
 		SemanticFact.calendar_value_fact_at(short, 0) != SemanticFact.calendar_value_fact_at(long, 0) and
 			Str.inspect(short).contains(".12,") and Str.inspect(long).contains(".120,") and
 				SemanticFact.calendar_value_fact_count(minute) == 2 and SemanticFact.calendar_value_fact_at(minute, 2) == End and SemanticFact.calendar_value_fact_at(minute, U64.highest) == End
+}
+
+# The windowed classification behind resolve and resolve_occurrence agrees
+# with collecting every segment from the start of the table. Offsets step
+# forward and back by unequal amounts, so labels fall in gaps, folds, a
+# double fold and ordinary segments, including each transition's endpoints
+# and the first and last segments.
+expect {
+	point = PosixBoundary.from_microseconds
+	second = 1000000
+	validity = PosixSpan.new({ start: point(-100 * second), end: point(200 * second) })?
+	offsets = [5.I32, -3, 4, 4, -5, 2]
+	transitions = offsets.map_with_index(|offset, index| { at: point((index.to_i64_wrap() * 20 + 10) * second), offset: FixedOffset.from_seconds(offset) })
+	rules = ZoneRules.Provider.new_bounded({ name: "Synthetic/Steps", version: "v1", validity, initial: FixedOffset.from_seconds(0), transitions, bounds: { minimum: -5, maximum: 5 } })?
+	var $agree = Bool.True
+	var $kinds = { gaps: 0.U64, folds: 0.U64, unique: 0.U64 }
+	var $label = -90 * second
+	while $label < 190 * second {
+		local = FixedOffset.project(FixedOffset.from_seconds(0), { boundary: point($label), calendar: Gregorian })?
+		cursor = ZoneRules.ClassificationCursor.from_local(rules, local)?
+		batch = ZoneRules.ClassificationCursor.collect(cursor, { max_segments: U64.highest, max_candidates: U64.highest })?
+		full = match batch.status {
+			Complete(value) => value
+			Limited(_) => crash "unbounded fixture classification"
+		}
+		near = classify_near(rules, local)?
+		resolution = ZoneRules.Classification.resolution(near)
+		$agree = $agree and resolution == ZoneRules.Classification.resolution(full) and
+			ZoneRules.Classification.gap_transitions(near) == ZoneRules.Classification.gap_transitions(full) and
+				ZoneRules.resolve(rules, local) == Ok(resolution)
+		$kinds = match resolution {
+			Gap => { ..$kinds, gaps: $kinds.gaps + 1 }
+			Fold(_) => { ..$kinds, folds: $kinds.folds + 1 }
+			Unique(_) => { ..$kinds, unique: $kinds.unique + 1 }
+		}
+		$label = $label + second // 2
+	}
+	$agree and $kinds.gaps > 0 and $kinds.folds > 0 and $kinds.unique > 0
 }

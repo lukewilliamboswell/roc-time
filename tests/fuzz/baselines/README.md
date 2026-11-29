@@ -5,10 +5,11 @@ retained regressions for all eighteen semantic targets. Typed example makers
 produce the platform's logical input encoding; regression witnesses retain
 their exact original bytes. Input hashes are checked in baseline entries and
 replay reports.
-The platform/dependency revision and archive SHA-256 are in [dependency.json](../dependency.json).
+The platform binding and revision are in [dependency.json](../dependency.json).
 
 Scope: LLVM `--opt=speed --fuzz --no-cache`, profile `speed`, metric version
-`roc-fuzz-allocations/1`. Linux `x64musl` and Apple Silicon `arm64mac` entries
+`roc-star-allocations/1` (renamed from `roc-fuzz-allocations/1` with the
+same observations when the targets moved to roc-star). Linux `x64musl` and Apple Silicon `arm64mac` entries
 use roc-fuzz 0.7.0 suites and `nightly-2026-11-18-a520eed`. The nanosecond entries were measured on
 Apple Silicon macOS and in an x86-64 Ubuntu 24.04 Docker guest on Apple Silicon.
 The Linux suite also matches these observations on roc-fuzz 0.8.0 with

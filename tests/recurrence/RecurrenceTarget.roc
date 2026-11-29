@@ -1,4 +1,4 @@
-import fuzz.Fuzz
+import star.Fuzz
 import RecurrenceCase
 import "../fuzz/corpus/recurrence/boundary-exclusion-merge-buffer" as regression_0 : List(U8)
 import "../fuzz/corpus/recurrence/local-gap-boundary-exclusion" as regression_1 : List(U8)

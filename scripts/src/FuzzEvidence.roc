@@ -1,4 +1,4 @@
-## Admission of roc-fuzz quality evidence. A successful process alone is
+## Admission of roc-star quality evidence. A successful process alone is
 ## insufficient: named examples need complete metrics and exploration must
 ## actually accept input. Baselines are accepted only by an explicit operation.
 FuzzEvidence := [].{
@@ -21,30 +21,28 @@ FuzzEvidence := [].{
 		examples : List(Example),
 		exploration : { status : Str, attempted : U64, accepted : U64, rejected : U64 },
 	}
-	Baseline : [Accepted, Matched, NotChecked]
+	Baseline : [Accepted, WithinBaseline, NotChecked]
 	Exploration : [RequireAcceptedInput, NotRequested]
 	validate : Report, { host : Str, baseline : Baseline, exploration : Exploration } -> Try({}, [FuzzEvidence])
 	validate = |report, { host, baseline, exploration }| {
-		expected_baseline = match baseline {
-			Accepted => "accepted"
-			Matched => "matched"
-			NotChecked => "not_checked"
+		baseline_passed = match baseline {
+			Accepted => report.baseline_status == "accepted"
+			WithinBaseline => ["matched", "improved"].contains(report.baseline_status)
+			NotChecked => report.baseline_status == "not_checked"
 		}
 		identity = {
 			format: report.format,
 			metric_version: report.metric_version,
 			host: report.host_target,
 			outcome: report.outcome,
-			baseline: report.baseline_status,
 		}
 		expected_identity = {
-			format: "roc-fuzz-quality/2",
-			metric_version: "roc-fuzz-allocations/1",
+			format: "roc-star-quality/2",
+			metric_version: "roc-star-allocations/1",
 			host,
 			outcome: "passed",
-			baseline: expected_baseline,
 		}
-		if identity != expected_identity or report.examples.is_empty() {
+		if !baseline_passed or identity != expected_identity or report.examples.is_empty() {
 			return Err(FuzzEvidence)
 		}
 		if report.examples.any(
@@ -71,8 +69,8 @@ FuzzEvidence := [].{
 }
 
 fixture = {
-	format: "roc-fuzz-quality/2",
-	metric_version: "roc-fuzz-allocations/1",
+	format: "roc-star-quality/2",
+	metric_version: "roc-star-allocations/1",
 	target: "clock-v1",
 	host_target: "x64musl",
 	outcome: "passed",
@@ -96,7 +94,17 @@ expect FuzzEvidence.validate(
 	fixture,
 	{
 		host: "x64musl",
-		baseline: Matched,
+		baseline: WithinBaseline,
+		exploration: RequireAcceptedInput,
+	},
+) == Ok({})
+
+## An allocation improvement stays within the reviewed ceilings.
+expect FuzzEvidence.validate(
+	{ ..fixture, baseline_status: "improved" },
+	{
+		host: "x64musl",
+		baseline: WithinBaseline,
 		exploration: RequireAcceptedInput,
 	},
 ) == Ok({})
@@ -106,7 +114,7 @@ expect FuzzEvidence.validate(
 	{ ..fixture, baseline_status: "unbaselined" },
 	{
 		host: "x64musl",
-		baseline: Matched,
+		baseline: WithinBaseline,
 		exploration: RequireAcceptedInput,
 	},
 ) == Err(FuzzEvidence)
@@ -116,7 +124,7 @@ expect FuzzEvidence.validate(
 	{ ..fixture, exploration: { status: "passed", attempted: 2, accepted: 0, rejected: 2 } },
 	{
 		host: "x64musl",
-		baseline: Matched,
+		baseline: WithinBaseline,
 		exploration: RequireAcceptedInput,
 	},
 ) == Err(FuzzEvidence)
@@ -126,7 +134,7 @@ expect FuzzEvidence.validate(
 	{ ..fixture, examples: [] },
 	{
 		host: "x64musl",
-		baseline: Matched,
+		baseline: WithinBaseline,
 		exploration: RequireAcceptedInput,
 	},
 ) == Err(FuzzEvidence)
@@ -136,7 +144,7 @@ expect FuzzEvidence.validate(
 	{ ..fixture, examples: fixture.examples.map(|example| { ..example, metric_valid: Bool.False }) },
 	{
 		host: "x64musl",
-		baseline: Matched,
+		baseline: WithinBaseline,
 		exploration: RequireAcceptedInput,
 	},
 ) == Err(FuzzEvidence)
@@ -146,7 +154,7 @@ expect FuzzEvidence.validate(
 	{ ..fixture, exploration: { status: "passed", attempted: 1, accepted: 2, rejected: 0 } },
 	{
 		host: "x64musl",
-		baseline: Matched,
+		baseline: WithinBaseline,
 		exploration: RequireAcceptedInput,
 	},
 ) == Err(FuzzEvidence)
