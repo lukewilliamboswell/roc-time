@@ -510,10 +510,10 @@ run_examples! = |context, { name, binary, action }| {
 		label: "PASS",
 		message: "${name}: named examples and ${
 			match action {
-				AcceptBaseline => "explicitly accepted"
-				CheckBaseline => "matched"
+				AcceptBaseline => "explicitly accepted allocation baseline"
+				CheckBaseline => "allocations within the reviewed baseline"
 			}
-		} allocation baseline; ${Path.display(report_dir)}",
+		}; ${Path.display(report_dir)}",
 	})?
 	Ok(report_dir)
 }

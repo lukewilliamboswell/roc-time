@@ -414,9 +414,9 @@ See [target domains and corpus provenance](tests/fuzz/README.md).
 Targets declare readable boundary examples in source and retain discovered
 regressions as named binary witnesses. Campaign seeds come from roc-star's
 prepared named examples; synthetic starter files are unnecessary. The runner requires
-complete metrics, passing trace rules, allocation counts within the baseline
-ceilings and nonzero accepted
-exploration counts from `roc-star-quality/2` reports. Ordinary checks never update
+complete metrics, passing trace rules, allocation counts within the reviewed
+ceilings and nonzero accepted exploration counts from `roc-star-quality/2`
+reports. Ordinary checks never update
 `tests/fuzz/baselines/`. For an intentional change, review the observations and run
 `blueprint run fuzz -- --operation accept --targets NAME`, then review the baseline
 diff and replay the gate. Missing baselines fail repository policy even when the
