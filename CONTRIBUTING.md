@@ -12,20 +12,13 @@ reader's task and check every command or example you change.
 
 ## Set up your checkout
 
-The package follows the latest Roc nightly. Automation runs on a separate pinned
-compiler so the checks can still run when a new nightly breaks package code.
-
-| Command | Selected by | Used for |
-| --- | --- | --- |
-| `roc-stable` | The nightly release named in [Blueprint.roc](Blueprint.roc), pinned by `Blueprint.lock` | Running the automation scripts in `scripts/*.roc` |
-| `roc` | Your installed latest [nightly](https://github.com/roc-lang/nightlies/releases) | Checking, testing, bundling and running the packages and examples |
-
-There is no `roc` header field or `.roc-version`. Check `roc version` when
-reporting a result, and keep `roc-stable` for automation rather than testing the
-package with it.
+Blueprint supplies Roc 0.1.0 for scripts, packages and examples. [Blueprint.roc](Blueprint.roc)
+names the release and `Blueprint.lock` fixes the archive digests. Use `blueprint shell`
+for direct `roc` commands and include `roc version` when reporting results. Keep
+compiler pins out of Roc headers and leave `.roc-version` absent.
 
 Install the [blueprint](https://github.com/lukewilliamboswell/roc-blueprint)
-0.13.0 CLI, Nix, and a current nightly `roc`. Blueprint fetches the fixed
+0.16.0 CLI and Nix with `nix-command` and `flakes` enabled. Blueprint fetches the fixed
 compiler and shared utilities and realizes Zig and PDF readers from reviewed
 Nix inputs. Opt-in reference tasks add pinned CPython; benchmark tasks also add
 their Rust toolchain and target.
@@ -33,7 +26,7 @@ The host supplies Git, the GitHub CLI, curl, archive tools and standard file
 utilities declared by `Expect`. With those installed:
 
 ```sh
-roc version
+blueprint run stable-version
 blueprint run check
 ```
 
@@ -43,12 +36,9 @@ tests the exact publication artifacts. For an interactive shell
 with the core automation dependencies, run `blueprint shell`. Reference and
 benchmark tasks select their additional tools explicitly.
 
-Scripts take the package compiler from `ROC_NIGHTLY`, falling back to `roc` on
-`PATH`. The environment provides the fixed tooling compiler and native toolchains.
-`blueprint run native-versions` verifies their selected versions. For example,
-`ROC_NIGHTLY=/path/to/roc blueprint run check` selects a particular package
-compiler. Commit `Blueprint.roc` and `Blueprint.lock`; only `blueprint update`
-writes the lock. Keep experiments and generated artifacts under ignored
+`blueprint run native-versions` verifies the native toolchain. Commit both
+`Blueprint.roc` and `Blueprint.lock`. Use `blueprint update` to write the lock.
+Keep experiments and generated artifacts under ignored
 `.roc-time-tmp/`.
 
 ## Make and check a change
@@ -81,9 +71,9 @@ own method scope. See [Roc's nested type guidance](https://github.com/roc-lang/r
 ## Scripts
 
 New automation is written as Roc scripts. Each entry point in `scripts/*.roc`
-starts with `#!/usr/bin/env roc-stable`, is committed executable, names basic-cli
+starts with `#!/usr/bin/env roc`, is committed executable, names basic-cli
 by release URL and carries no `roc` field. Pure logic lives in `scripts/src/`
-modules with `expect` tests, which the gate runs on `roc-stable`. Scripts never
+modules with `expect` tests, which the gate runs on `roc`. Scripts never
 depend on this repository's packages.
 
 | Script | Purpose |
@@ -193,16 +183,12 @@ semantic comparisons, generated inputs, compile-failure checks and resource
 fixtures. Pick the focused commands relevant to your change; keep the full gate
 for integration.
 
-Run the gate with `blueprint run check`; set `ROC_NIGHTLY` to use a package
-compiler other than `roc` on `PATH`. `blueprint run release-package -- test-examples` alone runs
+Run the gate with `blueprint run check`. The command
+`blueprint run release-package -- test-examples` alone runs
 every example in place against the working tree. Generate local development API docs
 with `roc docs package/main.roc --output=.roc-time-tmp/api-main`. The gate also runs
 `tests/static_dispatch/main.roc` in the interpreter and natively to check public
 operators, dictionary keys and iterators.
-
-A new nightly can fail the gate with no fault in the change under review. Compare
-with the default branch and the latest nightly compatibility run before treating
-a failure as a regression.
 
 Property-based testing with [roc-star](https://github.com/lukewilliamboswell/roc-star)
 is a core development method for temporal semantics, alongside fixed fixtures,
@@ -227,9 +213,9 @@ fuzz targets provide routine semantic evidence.
 
 ```sh
 # Explicitly acquire hash-pinned reference wheels, then generate and compare.
-ROC_NIGHTLY=/path/to/roc blueprint run oracles -- --fetch --workers 4
+blueprint run oracles -- --fetch --workers 4
 # Reuse verified local inputs without network access.
-ROC_NIGHTLY=/path/to/roc blueprint run oracles -- --oracle gregorian
+blueprint run oracles -- --oracle gregorian
 # Exercise the development transport/comparison failure controls.
 blueprint run oracle-transport
 ```
@@ -304,7 +290,7 @@ a 400-year table model outside that range. The model extension is not direct
 Python support. The forward formula shares our year-counting approach, so
 sequential tests and sourced conventions remain necessary alongside agreement.
 
-Civil query evidence runs with `ROC_NIGHTLY=/path/to/roc blueprint run fixture-oracles -- civil`.
+Civil query evidence runs with `blueprint run fixture-oracles -- civil`.
 It replays pinned [CPython fixtures and labelled cycle extensions](tests/civil_query_checks/provenance.md)
 and independently walks all 146097 days of a Gregorian cycle in native dev/speed
 builds. The Gregorian fuzz target supplements this with generated full-range
@@ -313,7 +299,7 @@ construction separately from query allocations over owned, shared and sliced
 dates; these are requested-byte counters, not retained-memory measurements.
 
 DATE recurrence export evidence runs with
-`ROC_NIGHTLY=/path/to/roc blueprint run fixture-oracles -- date`. Its
+`blueprint run fixture-oracles -- date`. Its
 [sourced/profile fixtures](tests/date_export_checks/PROVENANCE.md) distinguish
 RFC occurrence facts from our canonical spelling and native-profile limits.
 The recurrence fuzz target checks exported properties and restored cursors
@@ -325,7 +311,7 @@ controls run in both dev and speed builds. Normal replay never regenerates
 expected output from the package under test.
 
 Timed recurrence export evidence runs with
-`ROC_NIGHTLY=/path/to/roc blueprint run fixture-oracles -- timed`. Its
+`blueprint run fixture-oracles -- timed`. Its
 [independent fixtures](tests/timed_export_checks/README.md) compare canonical
 properties and bounded execution across explicit UTC, floating and synthetic
 zone contexts. The recurrence fuzz target also checks rebuilt and reimported
@@ -388,7 +374,7 @@ archive SHA-256 and source revision are in `tests/fuzz/dependency.json`.
 The suites import reusable property packages from the semantic target directories.
 Each suite compiles once per invocation; members retain independent examples,
 corpora, allocation baselines and reports. Corpus and dependency metadata live under `tests/fuzz/`.
-`scripts/fuzz.roc` is their single runner. Set `ROC_NIGHTLY` to select a package compiler:
+`scripts/fuzz.roc` is their single runner. Blueprint supplies the pinned compiler.
 
 ```sh
 blueprint run fuzz -- --operation all
@@ -473,7 +459,7 @@ Install Zig 0.17.0 (`ZIG` can select its executable) alongside the package
 compiler. The default gate builds the host and verifies its controls:
 
 ```sh
-ROC_NIGHTLY=/path/to/roc blueprint run fixture-platform
+blueprint run fixture-platform
 ```
 
 The [resource probe](tests/platform_probe/main.roc) uses the copied roc-pdf host
@@ -603,7 +589,7 @@ formatting allows one allocation/reallocation call and 128 requested bytes per
 output, with dev/speed failing controls. Retained inputs are observed afterward.
 These counters measure allocation traffic, not live or retained memory.
 
-Run `blueprint run resource-identities` with `ROC_NIGHTLY` to check
+Run `blueprint run resource-identities` to check
 that union with an empty operand and subtraction of empty coverage reuse the
 input without allocation. The default gate runs this check on both backends.
 Runtime inputs include empty and large coverage, signed endpoint extremes and
@@ -795,19 +781,9 @@ work is counted with the operation's.
 
 ## Compilers and releases
 
-Neither compiler is updated automatically. Refresh locked tooling with
-`blueprint update` in a maintainer pull request, review the source revisions and
-utility digests, then run the complete gate and release dry run before merging.
-
-The package compiler is the latest nightly. When a nightly breaks the packages or
-examples, fix them on `main`; when it breaks a published release, that release
-needs a patch release, described below.
-
-To change the tooling compiler, open a pull request that changes the `roc-stable`
-tag in `Blueprint.roc`, run `blueprint update roc-stable` in the same pull request
-to lock the new archive's digests, and fix any script the new compiler breaks
-there, so the tag and the scripts move together. Native documentation
-rendering uses the separately verified released binary described below.
+To upgrade Roc, change `Recipes.roc_release` in `Blueprint.roc` and `roc-version`
+in `.github/workflows/release.yml` together. Run `blueprint update roc`, review
+the archive digests and run the full gate and release dry run before merging.
 
 Repository protection requires `test`, `Build and verify documentation`,
 `Release / Build and test the source` and `Release / Test the release candidate`
@@ -823,7 +799,7 @@ Releases are dispatched from `main` and are immutable. To release:
    request runs the same workflow as a dry run under version `0.0.1-dryrun`.
 2. CI runs the complete gate. The shared workflow checks the version with `roc bump` against
    the latest release, runs the examples against the working tree, then bundles
-   both packages with the latest nightly, builds `roc-time-examples-<version>.zip`
+   both packages with the pinned Roc release, builds `roc-time-examples-<version>.zip`
    and the API documentation archive from the same commit, and runs that archive
    unchanged against those exact bundles served on loopback through a fresh
    package cache, in a job that has no copy of this repository.
@@ -860,19 +836,19 @@ pages are not checked into Git and authored guides live in `docs/*.adoc`. Assemb
 refuses missing earlier release documentation. Configure the `github-pages`
 environment to allow deployment from `main`.
 
-The nightly compatibility workflow is roc-automation's shared workflow: it runs
-the latest full release's examples archive, unchanged, on the latest nightly and
-keeps one tracking issue open while it fails. A failure there means that release
-needs a patch release: fix `main`, then release the next patch version. The
-published archive is never edited. Releases through 0.3.2 carry `expected/` output
-rather than `spec.json`, so the first shared-format release is 0.3.3. Dispatch the workflow with `nightly-tag` or `release-tag` to test another
-combination.
+The daily compatibility workflow runs the latest published examples unchanged
+on the latest nightly. Inspect the workflow logs for upstream changes.
+Reproduce failures with the same archive on the pinned release and the failing
+nightly, then check for an intentional breaking change or minimize a suspected
+compiler bug for an upstream report. A nightly failure alone does not require
+a patch release. Dispatch with `nightly-tag` or `release-tag` to replay a pair.
+The first release with the required `spec.json` archive format is 0.3.3.
 
 `roc-0.1.x` is a frozen branch from the earlier compiler-pin model and is not a
 release source.
 
-Build and test a release candidate locally with roc-automation's utility and the
-package compiler on `PATH`:
+Build and test a release candidate locally with roc-automation and the
+locked compiler:
 
 ```sh
 RP_REPOSITORY=lukewilliamboswell/roc-time blueprint run release-package -- build 0.0.1-dryrun
@@ -884,7 +860,7 @@ RP_REPOSITORY=lukewilliamboswell/roc-time blueprint run release-package -- test-
 With the package compiler and CPython 3.14.3, run:
 
 ```sh
-ROC_NIGHTLY=/path/to/roc blueprint run measure-zone-roc -- .roc-time-tmp/tzdata.whl --samples 3
+blueprint run measure-zone-roc -- .roc-time-tmp/tzdata.whl --samples 3
 ```
 
 Use the same pinned wheel as the zone oracle generator. The script verifies its
@@ -908,7 +884,7 @@ Do not copy measurement transcripts into the architecture or active plan.
 Generate the optional bounded database into a new directory with:
 
 ```sh
-ROC_NIGHTLY=/path/to/roc blueprint run generate-zone-database -- .roc-time-tmp/tzdata.whl .roc-time-tmp/generated-zone-package --verify
+blueprint run generate-zone-database -- .roc-time-tmp/tzdata.whl .roc-time-tmp/generated-zone-package --verify
 ```
 
 Generation requires CPython 3.14.3 and the distribution wheel URL/hash pinned
@@ -962,13 +938,13 @@ RP_COMPILER=/path/to/roc blueprint run release-package -- build 0.0.1-dryrun
 ```
 
 Measure the actual package with
-`ROC_NIGHTLY=/path/to/roc blueprint run measure-zone-package -- --package tzdb/package`.
+`blueprint run measure-zone-package -- --package tzdb/package`.
 Repeat `--package` to compare a historical pack checked out under `.roc-time-tmp/`.
 Reports retain commands, hashes, compiler/target, build samples and observable
 lookup results. Source encoding, compile-time evaluation and linked data retention
 are separate costs; a static name alone does not prove unused-zone elimination.
 
-Run `ROC_NIGHTLY=/path/to/roc blueprint run measure-gregorian` for the
+Run `blueprint run measure-gregorian` for the
 Gregorian conversion microbenchmark (LLVM speed, one million dates, three
 warmups and fifteen samples). Run it without concurrent test or build jobs.
 The fields and roundtrip workloads include process startup and final formatting;

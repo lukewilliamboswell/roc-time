@@ -4,19 +4,19 @@ This opt-in benchmark compares a narrow semantic intersection through real publi
 
 ```sh
 # Once: acquire the exact Cargo.lock dependencies and run a bounded setup check.
-ROC_NIGHTLY=/path/to/roc blueprint run benchmark-chrono -- --fetch --smoke
+blueprint run benchmark-chrono -- --fetch --smoke
 # Subsequent runs use Cargo --offline --locked.
-ROC_NIGHTLY=/path/to/roc blueprint run benchmark-chrono --
+blueprint run benchmark-chrono --
 # Explicit alternative compiler backend; never combine these results with speed.
-ROC_NIGHTLY=/path/to/roc blueprint run benchmark-chrono -- --roc-opt dev --smoke
+blueprint run benchmark-chrono -- --roc-opt dev --smoke
 ```
 
 The profiling mode verifies every output and records user-space CPU samples
 from the selected optimized build. Add `--debug` for Roc source locations:
 
 ```sh
-ROC_NIGHTLY=/path/to/roc blueprint run benchmark-chrono -- --profile parse --iterations 10000000 --samples 15
-ROC_NIGHTLY=/path/to/roc blueprint run benchmark-chrono -- --profile add_days --debug --iterations 10000000 --samples 15
+blueprint run benchmark-chrono -- --profile parse --iterations 10000000 --samples 15
+blueprint run benchmark-chrono -- --profile add_days --debug --iterations 10000000 --samples 15
 ```
 
 This requires Linux `perf` and permission to sample user-space events. Recordings
@@ -32,7 +32,7 @@ the two executables need not have equal performance.
 
 The scoped `.cargo/config.toml` also directs editor/Cargo builds started in this crate to ignored temporary output.
 
-Requires a current Roc nightly, Zig 0.17.0, Cargo/Rust with the native target installed, and an initial locked dependency fetch. Linux x86-64 uses musl for both executables. macOS arm64 uses the native Apple target. Build products and raw results stay under `.roc-time-tmp/`. The Rust compiler must match [rust-version](rust-version). Select it via `RUSTC` or PATH. The runner replays the reviewed corpus and checksum vectors without the oracle generator.
+Requires Roc 0.1.0, Zig 0.17.0, Cargo/Rust with the native target installed, and an initial locked dependency fetch. Linux x86-64 uses musl for both executables. macOS arm64 uses the native Apple target. Build products and raw results stay under `.roc-time-tmp/`. The Rust compiler must match [rust-version](rust-version). Select it via `RUSTC` or PATH. The runner replays the reviewed corpus and checksum vectors without the oracle generator.
 
 ## Workloads
 

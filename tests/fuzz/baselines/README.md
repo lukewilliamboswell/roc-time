@@ -40,8 +40,8 @@ or baseline comparison.
 Intentional acceptance, after reviewing property inputs and observations:
 
 ```sh
-ROC_NIGHTLY=/absolute/path/to/roc blueprint run fuzz -- --operation accept
-ROC_NIGHTLY=/absolute/path/to/roc blueprint run fuzz -- --operation all --runs 100 --seconds 1 --seed 1
+blueprint run fuzz -- --operation accept
+blueprint run fuzz -- --operation all --runs 100 --seconds 1 --seed 1
 ```
 
 Ordinary replay/search checks never accept changes. Review baseline diffs rather

@@ -121,7 +121,7 @@ https://github.com/lukewilliamboswell/roc-time/releases[Choose a release and its
 
 == Developing against main?
 
-The https://github.com/lukewilliamboswell/roc-time/tree/main/package[module source and documentation on main] describe the development API. Generate matching local API documentation with a current Roc nightly:
+The https://github.com/lukewilliamboswell/roc-time/tree/main/package[module source and documentation on main] describe the development API. Generate matching local API documentation with Roc 0.1.0:
 
 [source,sh]
 ----

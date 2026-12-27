@@ -8,7 +8,7 @@ archive dates such as “June 2026” or an uncertain year, try
 Each application has a `main.roc` entrypoint and companion type modules. In this
 repository they depend on the working-tree packages by relative path, so they
 show the API on the default branch: clone the repository and run
-`roc examples/booking_exchange/main.roc` with a current Roc nightly.
+`roc examples/booking_exchange/main.roc` with Roc 0.1.0.
 
 To run them against a published release instead, download that release's
 `roc-time-examples-<version>.zip`. It holds these same applications with only the

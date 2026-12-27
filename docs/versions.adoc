@@ -7,7 +7,7 @@ When copying an example, keep its whole application folder and its package URLs 
 
 A release's `roc-time-examples-<version>.zip` contains complete applications whose `time` and optional `zones` dependencies point at immutable packages. Download it from the https://github.com/lukewilliamboswell/roc-time/releases[releases page] when you want to target that version.
 
-The daily compatibility workflow tests the latest published release against the latest Roc nightly. If a new compiler breaks an older package, check the workflow result and available patch releases. Existing release URLs don't change; adopting a fix means updating your package URL.
+The daily compatibility workflow tests the latest published release against the latest Roc nightly to identify upstream breaking changes and possible compiler bugs. Use the compiler listed in the release notes to reproduce the tested setup.
 
 Roc files don't pin the compiler. Starting with the compiler named in the release notes gives you the tested combination; later nightlies need their own compatibility check.
 
@@ -23,14 +23,14 @@ The https://github.com/lukewilliamboswell/roc-time/tree/main/examples/repeated_l
 
 == Development examples
 
-Repository examples import the working-tree packages by relative path. Run them from a complete checkout with a current Roc nightly. They can use APIs added after the latest release; copying a new module name into an old release's header won't make that API available.
+Repository examples import the working-tree packages by relative path. Run them from a complete checkout with Roc 0.1.0. They can use APIs added after the latest release; copying a new module name into an old release's header won't make that API available.
 
 The manual links to current source for browsing. For matching executable examples and function signatures, follow your release's archive and API links.
 
 == When upgrading
 
 1. Read the target release's notes and API changes.
-2. Copy the relevant package URLs from its archive. Start with its tested compiler or verify your later nightly.
+2. Copy the relevant package URLs from its archive. Start with its tested compiler or verify a different compiler.
 3. Update your application's dependencies and keep any example companion modules you copied.
 4. Run the application with the date, precision and clock-change cases that matter to it.
 

@@ -260,8 +260,8 @@ unchanged. LOC sourced meanings and model boundaries are documented in
 
 ## Runner and evolving corpus
 
-`blueprint run fuzz -- ...` runs the Roc driver on `roc-stable`; `ROC_NIGHTLY`
-selects the separate package compiler. The driver validates the pinned platform,
+`blueprint run fuzz -- ...` uses the locked Roc release for the driver and targets.
+The driver validates the pinned platform,
 keeps compiler and target stdout/stderr separately, and records source, runner,
 corpus and platform identities beside each search. Unsupported hosts, launch
 errors, signals, output limits and process deadlines fail explicitly.
