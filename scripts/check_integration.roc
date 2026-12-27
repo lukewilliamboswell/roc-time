@@ -1,5 +1,5 @@
-#!/usr/bin/env roc-stable
-app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst" }
+#!/usr/bin/env roc
+app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst" }
 
 import cli.Cmd
 import cli.Duration
@@ -12,12 +12,12 @@ import src/Script
 
 main! : List(OsStr) => Try({}, _)
 main! = |_args| {
-	nightly = Script.roc_nightly!()?
+	roc = Script.command("roc")
 	Path.create_all!(".roc-time-tmp")?
 	work = Env.create_temp_dir_in!(Path.absolute!(".roc-time-tmp")?, "integration-")?
 	temporary = Path.to_os_str(Path.absolute!(".roc-time-tmp")?)
 	cases = IntegrationCases.all({
-		roc: OsStr.display(nightly.program()),
+		roc: OsStr.display(roc.program()),
 		work: Path.display(work),
 	})
 	start = Monotonic.now!()
@@ -32,7 +32,6 @@ main! = |_args| {
 		})?
 		before = Monotonic.now!()
 		result = Cmd.new(OsStr.from_str(case.program)).args((case.args).map(OsStr.from_str))
-			.env("ROC_NIGHTLY", nightly.program())
 			.env("ROC_TIME_TMPDIR", temporary)
 			.env(OsStr.from_str("DOCS_OUTPUT"), OsStr.from_str("${Path.display(work)}/manual"))
 			.timeout(Duration.millis(900000)).stdout(Inherit).stderr(Inherit).run!()

@@ -1,5 +1,5 @@
-#!/usr/bin/env roc-stable
-app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst" }
+#!/usr/bin/env roc
+app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst" }
 
 import cli.OsStr
 import cli.Path
@@ -46,14 +46,14 @@ main! = |_args| {
 		environment: [],
 		timeout_ms: 120000,
 	})?
-	nightly = Script.roc_nightly!()?
-	nightly.run!(["version"])?
+	roc = Script.command("roc")
+	roc.run!(["version"])?
 	Script.command("node").run!(["--version"])?
 	for backend in ["dev", "speed"] {
 		program = Path.join(work, "timestamp-${backend}.wasm")
 		_ = BenchmarkProcess.run!({
 			args: [
-				OsStr.display(nightly.program()),
+				OsStr.display(roc.program()),
 				"build",
 				Path.display(entrypoint),
 				"--no-cache",

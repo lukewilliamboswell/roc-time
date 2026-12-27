@@ -7,7 +7,7 @@ These fixtures check the optional database through `Database.get`,
 Run the offline gate with the package compiler:
 
 ```sh
-ROC_NIGHTLY=/path/to/nightly blueprint run check-zone-database
+blueprint run check-zone-database
 ```
 
 The gate verifies every accepted name, metadata, transition checksum and both

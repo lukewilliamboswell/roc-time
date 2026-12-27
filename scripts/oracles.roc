@@ -1,5 +1,5 @@
-#!/usr/bin/env roc-stable
-app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst" }
+#!/usr/bin/env roc
+app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst" }
 
 import cli.Env
 import cli.Monotonic
@@ -24,7 +24,7 @@ main! = |args| {
 		})
 	}
 	options = OracleOptions.parse(args.map(OsStr.display))?
-	compiler = Script.roc_nightly!()?
+	compiler = Script.command("roc")
 	target = FixtureHost.build!()?
 	parent = Path.absolute!(Path.utf8(Script.env_str!("ROC_TIME_TMPDIR") ?? ".roc-time-tmp"))?
 	Path.create_all!(Path.join(parent, "oracles"))?

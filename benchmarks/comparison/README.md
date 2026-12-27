@@ -8,11 +8,11 @@ have separate reports. [Gregorian and fixed-offset results](native-date-timestam
 [Coverage, zone and recurrence results](native-operational.md)
 
 ```sh
-ROC_NIGHTLY=/path/to/roc blueprint run benchmark-replay
-ROC_NIGHTLY=/path/to/roc blueprint run benchmark-peers -- --fetch --smoke
-ROC_NIGHTLY=/path/to/roc blueprint run benchmark-peers
-ROC_NIGHTLY=/path/to/roc blueprint run benchmark-operations-peers -- --fetch
-ROC_NIGHTLY=/path/to/roc blueprint run benchmark-comparison
+blueprint run benchmark-replay
+blueprint run benchmark-peers -- --fetch --smoke
+blueprint run benchmark-peers
+blueprint run benchmark-operations-peers -- --fetch
+blueprint run benchmark-comparison
 ```
 
 `PYTHON_BENCH` selects the measured CPython executable (default `/usr/bin/python3`).

@@ -52,7 +52,7 @@ StaticChecks := [].{
 	zones_path = "../../tzdb/package/main.roc"
 }
 
-shebang = "#!/usr/bin/env roc-stable"
+shebang = "#!/usr/bin/env roc"
 
 ## Allow an application with no compiler header.
 expect StaticChecks.pin_problems(Bool.False, [{ path: "a.roc", source: "app [main!] {\n\tcli: platform \"u\",\n}\n" }]) == []
@@ -89,10 +89,10 @@ expect StaticChecks.example_problems([
 ]) == ["e: the zones dependency must be \"../../tzdb/package/main.roc\""]
 
 ## Require the stable script shebang.
-expect StaticChecks.shebang_problems([{ path: "s.roc", source: "#!/usr/bin/env roc-stable\napp [main!] {}\n" }]) == []
+expect StaticChecks.shebang_problems([{ path: "s.roc", source: "#!/usr/bin/env roc\napp [main!] {}\n" }]) == []
 
 ## Reject scripts using the package compiler shebang.
-expect StaticChecks.shebang_problems([{ path: "s.roc", source: "#!/usr/bin/env roc\napp [main!] {}\n" }]) == ["s.roc: scripts must start with #!/usr/bin/env roc-stable"]
+expect StaticChecks.shebang_problems([{ path: "s.roc", source: "#!/usr/bin/env roc-stable\napp [main!] {}\n" }]) == ["s.roc: scripts must start with #!/usr/bin/env roc"]
 
 ## Reject a compiler pin in a package header.
 expect StaticChecks.pin_problems(Bool.False, [{ path: "p.roc", source: "package [Database] { roc: \"nightly-1\" }\n" }]) == ["p.roc: no header may pin a compiler with a roc field"]

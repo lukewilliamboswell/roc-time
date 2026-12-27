@@ -1,5 +1,5 @@
-#!/usr/bin/env roc-stable
-app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst" }
+#!/usr/bin/env roc
+app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst" }
 import cli.Cmd
 import cli.Duration
 import cli.OsStr
@@ -331,7 +331,7 @@ measure_cached! = |profiles| {
 	binary = Path.join(work, "roc-speed")
 	before = timing_control!({ binary, cwd: root, logs: work, label: "control-before" })?
 	workloads = required.map(|{ profile, workload, .. }| (profile, workload)).fold([], |unique, key| if (unique.contains(key)) unique else unique.append(key))
-	compiler = Script.roc_nightly!()?.output!(["version"])?
+	compiler = Script.command("roc").output!(["version"])?
 	reviewed_path = Path.utf8(".roc-time-tmp/benchmark-baselines/roc-baseline.json")
 	reviewed = if Path.exists!(reviewed_path)? {
 		reference : BenchmarkTimingCache.RocBaseline

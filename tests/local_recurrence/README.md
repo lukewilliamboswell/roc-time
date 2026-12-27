@@ -8,7 +8,7 @@ They cover R07, R09, R11–R12 and R15–R16.
 Run the development oracle comparison with the package compiler selected explicitly:
 
 ```text
-ROC_NIGHTLY=/path/to/roc blueprint run local-recurrence
+blueprint run local-recurrence
 ```
 
 This opt-in task materializes the independent model output in ignored storage,
@@ -114,8 +114,8 @@ The `recurrence-v1` roc-star target maps its bounded input fields onto the same
 local model. It uses the shared [platform pin](../fuzz/dependency.json) and runner.
 
 ```text
-ROC_NIGHTLY=/path/to/roc blueprint run fuzz -- --operation replay --targets recurrence
-ROC_NIGHTLY=/path/to/roc blueprint run fuzz -- --operation run --targets recurrence --runs 1000 --seconds 10 --seed 33
+blueprint run fuzz -- --operation replay --targets recurrence
+blueprint run fuzz -- --operation run --targets recurrence --runs 1000 --seconds 10 --seed 33
 ```
 
 The six-byte `local-gap-boundary-exclusion` seed decodes to count=1,

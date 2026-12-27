@@ -6,14 +6,9 @@
 #     blueprint shell        # the environment, to run scripts/*.roc directly
 #     blueprint update       # refresh Blueprint.lock
 #
-# Two compilers are in play and are not interchangeable. `roc-stable` is the
-# release named below, fetched and checked against Blueprint.lock; it runs the
-# scripts under scripts/. The packages and the examples are checked with
-# whatever `roc` is on PATH, which is meant to be the latest nightly, so nothing
-# here provides a bare `roc`. Building, testing and publishing a release is the
-# shared roc-automation workflow that .github/workflows/release.yml calls; it
-# tests the exact publication artifacts separately from the contributor gate.
-app [config] { pf: platform "https://github.com/lukewilliamboswell/roc-blueprint/releases/download/0.15.0-rc.1/FwWWY6PczB7QsUoWKgaLTuBGGajLjfA4MhaLD36sJxrN.tar.zst" }
+# Blueprint supplies the same versioned Roc release for scripts and packages.
+# The shared release workflow pins that version independently.
+app [config] { pf: platform "https://github.com/lukewilliamboswell/roc-blueprint/releases/download/0.16.0/AaHvGQD7YiPWwCoFP2yodtMvyXCX7paXPngb6gCFCtG3.tar.zst" }
 
 import pf.Recipes
 
@@ -27,11 +22,11 @@ config = [
 	Environment(
 		"dev",
 		[
-			Programs([Fetch("roc-stable", Recipes.roc_nightly("nightly-2026-11-25-d5a4f1e"))]),
+			Programs([Fetch("roc", Recipes.roc_release("0.1.0"))]),
 			# Every bundle the scripts depend on, including dependencies of
-			# dependencies: `roc-stable deps scripts/check_all.roc` lists them.
+			# dependencies: `roc deps scripts/check_all.roc` lists them.
 			RocPackages([
-				"https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst",
+				"https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst",
 				"https://github.com/roc-lang/http/releases/download/1.0.0/6ZUwqYhCS8PU9Mo6MF7oV82ET2o7KYb57CLKDq4cq4sS.tar.zst",
 			]),
 			# Host utilities; native compilers and PDF readers are provided below.
@@ -44,7 +39,7 @@ config = [
 		"native",
 		[
 			Extend("docs"),
-			Programs([Fetch("release-package", Recipes.file("https://github.com/lukewilliamboswell/roc-automation/releases/download/tools-0.11.1/release-package-{system}"))]),
+			Programs([Fetch("release-package", Recipes.file("https://github.com/lukewilliamboswell/roc-automation/releases/download/tools-0.15.0/release-package-{system}"))]),
 			Tools([
 				"nix#coreutils",
 				"nix#zig_0_17",
@@ -64,10 +59,8 @@ config = [
 			ToolWith("nix#rust-bin.stable.\"1.95.0\".default", [("targets", List([Str("x86_64-unknown-linux-musl")]))]),
 		],
 	),
-	# The shared release workflow runs this utility against the `roc` on PATH; a
-	# maintainer runs the same task locally, such as `-- test-examples --update`.
-	Environment("renderer", [Extend("dev"), Programs([Fetch("roc-docs", Recipes.file("https://github.com/lukewilliamboswell/roc-automation/releases/download/tools-0.11.1/roc-docs-{system}"))]), Expect(["realpath", "sh"])]),
-	Environment("release", [Programs([Fetch("release-package", Recipes.file("https://github.com/lukewilliamboswell/roc-automation/releases/download/tools-0.11.1/release-package-{system}"))]), Expect(["roc", "git", "gh", "tar", "unzip", "zip", "chmod", "touch", "env"])]),
+	Environment("renderer", [Extend("dev"), Programs([Fetch("roc-docs", Recipes.file("https://github.com/lukewilliamboswell/roc-automation/releases/download/tools-0.15.0/roc-docs-{system}"))]), Expect(["realpath", "sh"])]),
+	Environment("release", [Extend("dev"), Programs([Fetch("release-package", Recipes.file("https://github.com/lukewilliamboswell/roc-automation/releases/download/tools-0.15.0/release-package-{system}"))]), Expect(["git", "gh", "tar", "unzip", "zip", "chmod", "touch", "env"])]),
 	Shell("default", [Use("native")]),
 	Task("check", [Use("native"), Run(["scripts/check_all.roc"])]),
 	Task("check-source", [Use("dev"), Run(["scripts/check_all.roc", "--source"])]),
@@ -95,7 +88,7 @@ config = [
 	Task("measure-gregorian", [Use("dev"), Run(["scripts/measure_gregorian.roc"])]),
 	Task("fixture-platform", [Use("native"), Run(["scripts/check_fixture_platform.roc"])]),
 	Task("resource-identities", [Use("native"), Run(["scripts/check_resource_identities.roc"])]),
-	Task("stable-version", [Use("dev"), Run(["roc-stable", "version"])]),
+	Task("stable-version", [Use("dev"), Run(["roc", "version"])]),
 	Task("check-docs", [Use("docs"), Run(["scripts/build_docs.roc"])]),
 	Task("docs-path", [Use("renderer"), Run(["sh", "-c", "realpath \"$(command -v roc-docs)\""])]),
 	Task("restore-api-docs", [Use("dev"), Run(["scripts/restore_api_docs.roc"])]),

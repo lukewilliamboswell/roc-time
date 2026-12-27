@@ -831,11 +831,11 @@ comptime {
     }
 }
 
-/// Arguments for Host.opaque_u64!
-/// Roc signature: U64 => U64
+/// Arguments for Host.assert!
+/// Roc signature: Bool => {}
 /// Refcounted fields are owned by the hosted function.
-pub const HostOpaque_u64Args = extern struct {
-    arg0: u64,
+pub const HostAssertArgs = extern struct {
+    arg0: bool,
 };
 
 /// Arguments for Host.mark!
@@ -845,11 +845,11 @@ pub const HostMarkArgs = extern struct {
     arg0: u64,
 };
 
-/// Arguments for Host.assert!
-/// Roc signature: Bool => {}
+/// Arguments for Host.opaque_u64!
+/// Roc signature: U64 => U64
 /// Refcounted fields are owned by the hosted function.
-pub const HostAssertArgs = extern struct {
-    arg0: bool,
+pub const HostOpaque_u64Args = extern struct {
+    arg0: u64,
 };
 
 // Platform Type Aliases
@@ -905,33 +905,33 @@ pub extern fn roc_crashed(bytes: [*]const u8, len: usize) callconv(.c) void;
 // The platform host must export these symbols with the exact direct C ABI signatures.
 // Refcounted arguments are owned by the hosted function.
 
-/// Hosted symbol for Host.opaque_u64!
-/// Roc signature: U64 => U64
-pub extern fn fixture_opaque_u64(arg0: u64) callconv(.c) u64;
+/// Hosted symbol for Host.allocated_bytes!
+/// Roc signature: {} => U64
+pub extern fn fixture_allocated_bytes() callconv(.c) u64;
 
 /// Hosted symbol for Host.allocation_count!
 /// Roc signature: {} => U64
 pub extern fn fixture_allocation_count() callconv(.c) u64;
 
-/// Hosted symbol for Host.allocated_bytes!
-/// Roc signature: {} => U64
-pub extern fn fixture_allocated_bytes() callconv(.c) u64;
+/// Hosted symbol for Host.assert!
+/// Roc signature: Bool => {}
+pub extern fn fixture_assert(arg0: bool) callconv(.c) void;
 
 /// Hosted symbol for Host.deallocation_count!
 /// Roc signature: {} => U64
 pub extern fn fixture_deallocation_count() callconv(.c) u64;
 
-/// Hosted symbol for Host.monotonic_ns!
-/// Roc signature: {} => U64
-pub extern fn fixture_monotonic_ns() callconv(.c) u64;
-
 /// Hosted symbol for Host.mark!
 /// Roc signature: U64 => {}
 pub extern fn fixture_mark(arg0: u64) callconv(.c) void;
 
-/// Hosted symbol for Host.assert!
-/// Roc signature: Bool => {}
-pub extern fn fixture_assert(arg0: bool) callconv(.c) void;
+/// Hosted symbol for Host.monotonic_ns!
+/// Roc signature: {} => U64
+pub extern fn fixture_monotonic_ns() callconv(.c) u64;
+
+/// Hosted symbol for Host.opaque_u64!
+/// Roc signature: U64 => U64
+pub extern fn fixture_opaque_u64(arg0: u64) callconv(.c) u64;
 
 
 /// Default memory management functions for Roc platforms.

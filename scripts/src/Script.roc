@@ -36,22 +36,6 @@ Script := [].{
 	command : OsStr -> Command
 	command = |program| Command.{ base: Cmd.new(program), program }
 
-	## The pinned tooling compiler: `ROC_STABLE`, falling back to `roc-stable`.
-	## It runs and tests the scripts, and never the package.
-	roc_stable! : () => Try(Command, _)
-	roc_stable! = || compiler!({
-		variable: "ROC_STABLE",
-		fallback: "roc-stable",
-	})
-
-	## The floating package compiler: `ROC_NIGHTLY`, falling back to `roc`.
-	## Every check, test, build and bundle of the package and examples uses it.
-	roc_nightly! : () => Try(Command, _)
-	roc_nightly! = || compiler!({
-		variable: "ROC_NIGHTLY",
-		fallback: "roc",
-	})
-
 	## Read a UTF-8 environment variable, or `Err(NotSet)` when it is absent or empty.
 	env_str! : OsStr => Try(Str, _)
 	env_str! = |name|
@@ -77,11 +61,3 @@ Script := [].{
 		Err(ScriptFailed)
 	}
 }
-
-compiler! : { variable : OsStr, fallback : OsStr } => Try(Script.Command, _)
-compiler! = |{ variable, fallback }|
-	match Env.var!(variable) {
-		Ok(value) => Ok(Script.command(value))
-		Err(VarNotFound(_)) => Ok(Script.command(fallback))
-		Err(err) => Err(EnvironmentInputError(OsStr.display(variable), err))
-	}

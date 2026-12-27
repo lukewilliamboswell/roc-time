@@ -9,18 +9,11 @@ import Script
 ## artifacts and verified downloads stay under .roc-time-tmp/fixture-platform.
 FixtureHost := [].{
 
-	## Use specialization on nightlies whose default dev lowering adds
-	## allocation traffic to these fixtures.
+	## Roc 0.1.0 defaults to boxy lowering in dev, which allocates once per
+	## timestamp parse. Measure specialized code on both backends.
 	resource_build_flags : Str, Str -> List(Str)
-	resource_build_flags = |version, mode| {
-		affected_nightlies = [
-			"Roc compiler version nightly-2026-11-23-b5c77fc",
-			"Roc compiler version nightly-2026-11-24-ff5e544",
-			"Roc compiler version nightly-2026-11-25-d5a4f1e",
-			"Roc compiler version nightly-2026-11-27-f79ae91",
-		]
-		if (mode == "dev" and affected_nightlies.contains(version)) ["--specialize=yes"] else []
-	}
+	resource_build_flags = |version, mode|
+		if (mode == "dev" and version == "Roc compiler version 0.1.0") ["--specialize=yes"] else []
 
 	build! : () => Try(Str, _)
 	build! = || {

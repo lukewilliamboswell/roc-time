@@ -1,5 +1,5 @@
-#!/usr/bin/env roc-stable
-app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst" }
+#!/usr/bin/env roc
+app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst" }
 
 import cli.Env
 import cli.Path
@@ -22,9 +22,9 @@ main! = |_args| {
 		entry,
 		"app [main!] { time: \"../../package/main.roc\" }\n${Str.join_with(listings.import_lines, "\n")}\nmain! = |_| Ok({})\n\n${Str.join_with(listings.bodies, "\n\n")}\n",
 	)?
-	nightly = Script.roc_nightly!()?
+	roc = Script.command("roc")
 	for operation in ["check", "test"] {
-		nightly.run!([OsStr.from_str(operation), Path.to_os_str(entry)])?
+		roc.run!([OsStr.from_str(operation), Path.to_os_str(entry)])?
 	}
 	Script.info!({
 		label: "PASS",

@@ -1,5 +1,5 @@
-#!/usr/bin/env roc-stable
-app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst" }
+#!/usr/bin/env roc
+app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst" }
 
 import cli.Cmd
 import cli.Duration
@@ -23,7 +23,7 @@ main! = |args| {
 		})
 	}
 	options = ZoneMeasurement.parse(args.map(OsStr.display))?
-	compiler = Script.roc_nightly!()?
+	compiler = Script.command("roc")
 	version = compiler.output!(["version"])?
 	target = FixtureHost.build!()?
 	work = Env.create_temp_dir_in!(Path.absolute!(".roc-time-tmp")?, "zone-package-measure-")?

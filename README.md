@@ -46,7 +46,7 @@ handles two bookings and prints the remaining windows.
 
 Download `roc-time-examples-<version>.zip` from a
 [release](https://github.com/lukewilliamboswell/roc-time/releases), extract it,
-and install the Roc nightly named in its release notes. From the extracted
+and install the Roc version named in its release notes. From the extracted
 folder:
 
 ```sh
@@ -56,8 +56,8 @@ roc examples/booking_exchange/main.roc
 
 Keep each example's whole folder: `main.roc` imports its neighboring modules.
 Roc downloads the package dependencies on first use; you don't need a Python
-runner. A later nightly may also work; the release notes and nightly
-compatibility checks record what has been tested.
+runner. For a checkout of main, use Roc 0.1.0. The scheduled check against nightly helps
+identify upstream changes and possible compiler bugs.
 
 For your own application, copy the `time` dependency from an archived example's
 header. Named-zone applications also need the optional `zones` dependency shown

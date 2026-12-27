@@ -2003,10 +2003,10 @@
   },
   "limitation": "Offset-only finite profile; no abbreviation/DST-status API. Python footer expansion compared with C ZoneInfo using common pinned data; not an independent tzdb authority.",
   "generator_source_revision": "11b51ced4d122c97e71b028d857b8e80f881a9db",
-  "generator_adapter_sha256": "11458dbe4d1b017ab901144438be581bcc32f7c9d12c3f44493c2ce5ddb96e4c",
+  "generator_adapter_sha256": "2dc29b493649603afe212dcaa7143eb69c206232f29684115c8df1356ca33143",
   "reference_adapter_sha256": "ab13cd8e9bc8c11180321a2dbf3f231fcbb7a49af2e99b733c6f52aa6b83d513",
   "generator_adapter_sources": {
-    "scripts/generate_zone_database.roc": "11458dbe4d1b017ab901144438be581bcc32f7c9d12c3f44493c2ce5ddb96e4c",
+    "scripts/generate_zone_database.roc": "2dc29b493649603afe212dcaa7143eb69c206232f29684115c8df1356ca33143",
     "scripts/reference_zone_database.py": "ab13cd8e9bc8c11180321a2dbf3f231fcbb7a49af2e99b733c6f52aa6b83d513",
     "scripts/src/ZoneDistribution.roc": "b168be78fc611fc4d9b29315b2fc27b2135e8ebd020ab7603e9bfbc1dfa97838",
     "scripts/src/ZoneVerification.roc": "ecc6d7de2f69292c9d942543017c6c3d45ae07b400da2094f09a7ed692be9305",

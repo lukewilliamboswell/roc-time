@@ -5,7 +5,7 @@ You'll run a booking application that reads opening hours and two bookings, then
 
 == Get the examples archive
 
-Choose a https://github.com/lukewilliamboswell/roc-time/releases[release], download `roc-time-examples-<version>.zip` and extract it. Install the Roc nightly named in that release's notes. A later nightly may work too; check the compatibility results if it fails.
+Choose a https://github.com/lukewilliamboswell/roc-time/releases[release], download `roc-time-examples-<version>.zip` and extract it. Install the Roc version named in that release's notes. For a checkout of main, use Roc 0.1.0.
 
 The archive already contains the package URLs you need. Keep each application's whole folder: `main.roc` imports the neighboring module that does the calculation.
 

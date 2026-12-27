@@ -1,5 +1,5 @@
-#!/usr/bin/env roc-stable
-app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst" }
+#!/usr/bin/env roc
+app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst" }
 
 import cli.Cmd
 import cli.Duration
@@ -17,7 +17,7 @@ main! : List(OsStr) => Try({}, _)
 main! = |_args| {
 	directory = Path.absolute!("tzdb/package")?
 	manifest = ZoneVerification.integrity!(directory)?
-	compiler = Script.roc_nightly!()?
+	compiler = Script.command("roc")
 	version = compiler.output!(["version"])?
 	program = OsStr.display(compiler.program())
 	cwd = Path.absolute!(".")?
@@ -115,9 +115,8 @@ main! = |_args| {
 	# A real corrupted wheel must fail integrity before archive decoding.
 	invalid = Path.join(work, "corrupted.whl")
 	Path.write_utf8!(invalid, "corrupted wheel")?
-	stable = Script.roc_stable!()?
 	invalid_output = Path.join(work, "invalid-output")
-	rejected = stable.cmd([
+	rejected = compiler.cmd([
 		"scripts/generate_zone_database.roc",
 		Path.to_os_str(invalid),
 		Path.to_os_str(invalid_output),
