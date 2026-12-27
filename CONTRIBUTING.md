@@ -589,6 +589,10 @@ formatting allows one allocation/reallocation call and 128 requested bytes per
 output, with dev/speed failing controls. Retained inputs are observed afterward.
 These counters measure allocation traffic, not live or retained memory.
 
+On Roc 0.1.0 the fixture, resource identity and zone database checks build
+dev binaries with `--specialize=yes` to match speed mode. Their allocation
+limits apply to specialized code. Default dev builds can allocate during parsing.
+
 Run `blueprint run resource-identities` to check
 that union with an empty operand and subtraction of empty coverage reuse the
 input without allocation. The default gate runs this check on both backends.
