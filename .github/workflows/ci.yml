@@ -14,8 +14,6 @@ concurrency:
 
 jobs:
   test:
-    outputs:
-      nightly-tag: ${{ steps.nightly.outputs.tag }}
     runs-on: ubuntu-24.04
     timeout-minutes: 60
     permissions:
@@ -24,9 +22,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - id: nightly
-        uses: lukewilliamboswell/roc-automation/actions/setup-roc-nightly@dd30a5dd576973b6e224db70d96e3e12c96bcc95
-      - uses: lukewilliamboswell/roc-automation/actions/setup-blueprint@2b0ffc9c556f465759ca81055bb819c7e15624eb
+      - uses: lukewilliamboswell/roc-automation/actions/setup-blueprint@5972e4b0211283afbe4dc159477dc81e0975ac76
         with:
           install-nix: 'true'
           cache: 'true'
@@ -44,8 +40,6 @@ jobs:
           retention-days: 14
 
   fuzz-macos:
-    needs: test
-    if: ${{ always() && needs.test.outputs.nightly-tag != '' }}
     runs-on: macos-26
     timeout-minutes: 30
     permissions:
@@ -54,14 +48,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
-      - uses: lukewilliamboswell/roc-automation/actions/setup-roc-nightly@dd30a5dd576973b6e224db70d96e3e12c96bcc95
-        with:
-          nightly-tag: ${{ needs.test.outputs.nightly-tag }}
-      - uses: lukewilliamboswell/roc-automation/actions/setup-blueprint@2b0ffc9c556f465759ca81055bb819c7e15624eb
+      - uses: lukewilliamboswell/roc-automation/actions/setup-blueprint@5972e4b0211283afbe4dc159477dc81e0975ac76
         with:
           cache: 'true'
           cache-workload: fuzz
-      - run: roc version
+      - run: blueprint run stable-version
       - run: blueprint run fuzz -- --operation all --runs 100 --seconds 1 --seed 1
       - name: Preserve fuzz smoke evidence and reproducers
         if: always()

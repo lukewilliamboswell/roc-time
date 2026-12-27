@@ -134,7 +134,7 @@ ChronoBenchmark := [].{
 	}
 	build_roc! : { options : BenchmarkOptions.Options, root : Path, work : Path, source : Str, allocator : [Timing, Fixture] } => Try({ binary : Path, target : Str, version : Str }, _)
 	build_roc! = |{ options, root, work, source, allocator }| {
-		compiler = Script.roc_nightly!()?
+		compiler = Script.command("roc")
 		version = compiler.output!(["version"])?
 		target = FixtureHost.build!()?
 		destination = Path.utf8("benchmarks/chrono/platform/targets/${target}")

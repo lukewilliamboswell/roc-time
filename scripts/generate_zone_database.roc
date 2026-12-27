@@ -1,5 +1,5 @@
-#!/usr/bin/env roc-stable
-app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst" }
+#!/usr/bin/env roc
+app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst" }
 
 import cli.Cmd
 import cli.Duration
@@ -15,7 +15,7 @@ main! = |args| {
 	(wheel_arg, output_arg, verify) = match args.map(OsStr.display) {
 		[wheel, output] => (wheel, output, Bool.False)
 		[wheel, output, "--verify"] => (wheel, output, Bool.True)
-		_ => return Script.fail!("usage: blueprint run generate-zone-database -- WHEEL NEW_DIRECTORY [--verify]; ROC_NIGHTLY selects the package compiler")
+		_ => return Script.fail!("usage: blueprint run generate-zone-database -- WHEEL NEW_DIRECTORY [--verify]")
 	}
 	wheel = Path.absolute!(Path.utf8(wheel_arg))?
 	output = Path.absolute!(Path.utf8(output_arg))?
@@ -75,7 +75,7 @@ main! = |args| {
 	Path.write_utf8!(Path.join(output, "manifest.json"), Json.to_str(manifest))?
 	_ = ZoneVerification.integrity!(output)?
 	if verify {
-		compiler = Script.roc_nightly!()?
+		compiler = Script.command("roc")
 		ZoneVerification.verify!({
 			directory: output,
 			manifest,

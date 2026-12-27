@@ -1,5 +1,5 @@
-#!/usr/bin/env roc-stable
-app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst" }
+#!/usr/bin/env roc
+app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst" }
 import cli.OsStr
 import cli.Path
 import cli.Cmd
@@ -17,18 +17,18 @@ main! = |args| {
 		["--resources-only"] => ResourcesOnly
 		_ => return Err(Arguments)
 	}
-	nightly = Script.roc_nightly!()?
-	nightly.run!(["version"])?
+	roc = Script.command("roc")
+	roc.run!(["version"])?
 	# The same pinned host drives the resource and composed recurrence checks.
 	target = FixtureHost.build!()?
 	Path.create_all!(".roc-time-tmp/local-recurrence")?
 	work = Path.absolute!(".roc-time-tmp/local-recurrence")?
 	if scope == WithOracle {
-		verify_reference!({ compiler: nightly, target, work })?
+		verify_reference!({ compiler: roc, target, work })?
 	}
 	for mode in ["dev", "speed"] {
 		resource = Path.display(Path.absolute!(Path.utf8(".roc-time-tmp/local-recurrence/resource-${mode}"))?)
-		nightly.run!([
+		roc.run!([
 			"build",
 			"tests/local_recurrence/resource/main.roc",
 			"--opt=${mode}",
@@ -56,7 +56,7 @@ main! = |args| {
 
 verify_reference! : { compiler : Script.Command, target : Str, work : Path } => Try({}, _)
 verify_reference! = |{ compiler, target, work }| {
-	Script.roc_stable!()?.run!(["test", "scripts/src/LocalOracle.roc"])?
+	compiler.run!(["test", "scripts/src/LocalOracle.roc"])?
 	fields = OracleManifest.parse_fields(Path.read_utf8!("tests/oracles/local-recurrence-manifest.toml")?)?
 	generator : Str
 	generator = Json.parse(fields.get("generator")?)?

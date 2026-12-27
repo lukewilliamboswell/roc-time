@@ -1,5 +1,5 @@
-#!/usr/bin/env roc-stable
-app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst" }
+#!/usr/bin/env roc
+app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst" }
 
 import cli.Cmd
 import cli.Duration
@@ -102,8 +102,8 @@ check_target! = |context, { name, binary, options }| {
 
 prepare! : () => Try(Context, _)
 prepare! = || {
-	nightly = Script.roc_nightly!()?
-	version = nightly.output!(["version"])?
+	roc = Script.command("roc")
+	version = roc.output!(["version"])?
 	host = (Script.command("uname").output!(["-s"])?, Script.command("uname").output!(["-m"])?)
 	target = match host {
 		("Linux", "x86_64") => "x64musl"
@@ -115,7 +115,7 @@ prepare! = || {
 	Path.create_all!(work)?
 	dependency : Dependency
 	dependency = Json.parse(Path.read_utf8!("tests/fuzz/dependency.json")?)?
-	context = { compiler: OsStr.display(nightly.program()), version, target, work, dependency, host }
+	context = { compiler: OsStr.display(roc.program()), version, target, work, dependency, host }
 	header = "star: platform \"${dependency.url}\""
 	for name in FuzzOptions.builds(FuzzOptions.names).concat(["lifecycle", "lifecycle_fixed"]).concat(FuzzOptions.spec_roots) {
 		source = Path.read_utf8!(Path.utf8("tests/${name}/main.roc"))?

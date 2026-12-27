@@ -1,6 +1,6 @@
-#!/usr/bin/env roc-stable
+#!/usr/bin/env roc
 app [main!] {
-	cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst",
+	cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst",
 }
 
 import cli.Cmd
@@ -15,58 +15,49 @@ import src/Text
 
 main! : List(OsStr) => Try({}, _)
 main! = |args| {
-	# Two compilers, two jobs. roc-stable is pinned by Blueprint.lock and runs
-	# this repository's scripts, so tooling keeps working when a nightly breaks
-	# something. The floating package compiler checks the packages and the check
-	# applications, because that is the compiler users install today.
-	#
-	# The complete contributor gate runs here. The shared release workflow
-	# separately builds and tests the exact publication artifacts.
-	roc_stable = Script.roc_stable!()?
-	roc_nightly = Script.roc_nightly!()?
+	roc = Script.command("roc")
 
-	Script.section!("COMPILERS")?
-	roc_stable.run!(["version"])?
-	roc_nightly.run!(["version"])?
+	Script.section!("COMPILER")?
+	roc.run!(["version"])?
 
 	match args.map(OsStr.display) {
 		[] => {
-			check!(roc_stable, roc_nightly)?
-			harness!(roc_nightly)?
-			Cmd.new("release-package").args(["test-examples"]).env("RP_COMPILER", roc_nightly.program()).call!()
+			check!(roc)?
+			harness!()?
+			Cmd.new("release-package").args(["test-examples"]).env("RP_COMPILER", roc.program()).call!()
 		}
-		["--source"] => check!(roc_stable, roc_nightly)
-		["--harness"] => harness!(roc_nightly)
+		["--source"] => check!(roc)
+		["--harness"] => harness!()
 		other => Script.fail!("usage: scripts/check_all.roc [-- --source|--harness]; received ${Str.inspect(other)}")
 	}
 }
 
-check! : Script.Command, Script.Command => Try({}, _)
-check! = |roc_stable, roc_nightly| {
-	check_tooling!(roc_stable)?
+check! : Script.Command => Try({}, _)
+check! = |roc| {
+	check_tooling!(roc)?
 	check_layout!()?
 
 	Script.section!("PACKAGES")?
-	roc_nightly.run!(["check", "package/main.roc"])?
-	roc_nightly.run!(["test", "package/main.roc"])?
-	roc_nightly.run!(["check", "tzdb/package/main.roc"])?
-	roc_nightly.run!(["test", "tzdb/package/main.roc"])?
+	roc.run!(["check", "package/main.roc"])?
+	roc.run!(["test", "package/main.roc"])?
+	roc.run!(["check", "tzdb/package/main.roc"])?
+	roc.run!(["test", "tzdb/package/main.roc"])?
 
-	Env.with_temp_dir!(|temporary| check_applications!(roc_nightly, temporary))?
+	Env.with_temp_dir!(|temporary| check_applications!(roc, temporary))?
 	Script.info!({
 		label: "\nPASS",
 		message: "all checks",
 	})
 }
 
-harness! : Script.Command => Try({}, _)
-harness! = |roc_nightly| {
+harness! : () => Try({}, _)
+harness! = || {
 	Script.section!("INTEGRATION CASES")?
-	Cmd.new("scripts/check_integration.roc").env("ROC_NIGHTLY", roc_nightly.program()).call!()?
+	Cmd.new("scripts/check_integration.roc").call!()?
 	Script.section!("BENCHMARK EXPECTATIONS")?
-	Cmd.new("scripts/benchmark_comparison.roc").args(["--replay-only"]).env("ROC_NIGHTLY", roc_nightly.program()).call!()?
+	Cmd.new("scripts/benchmark_comparison.roc").args(["--replay-only"]).call!()?
 	Script.section!("WASM TIMESTAMP RESOURCES")?
-	Cmd.new("scripts/check_wasm_timestamp_resource.roc").env("ROC_NIGHTLY", roc_nightly.program()).call!()?
+	Cmd.new("scripts/check_wasm_timestamp_resource.roc").call!()?
 	Script.info!({
 		label: "\nPASS",
 		message: "harness",
@@ -74,9 +65,9 @@ harness! = |roc_nightly| {
 }
 
 check_tooling! : Script.Command => Try({}, _)
-check_tooling! = |roc_stable| {
+check_tooling! = |roc| {
 	Script.section!("TOOLING")?
-	roc_stable.run!(["fmt", "--check", "scripts", "Blueprint.roc"])?
+	roc.run!(["fmt", "--check", "scripts", "Blueprint.roc"])?
 	for file in [
 		"Text",
 		"StaticChecks",
@@ -99,13 +90,13 @@ check_tooling! = |roc_stable| {
 		"ComparisonOptions",
 		"FuzzEvidence",
 	] {
-		roc_stable.run!(["test", Path.to_os_str(Path.join("scripts/src", "${file}.roc"))])?
+		roc.run!(["test", Path.to_os_str(Path.join("scripts/src", "${file}.roc"))])?
 	}
 	for script in Files.direct_roc_files!("scripts")? {
-		roc_stable.run!(["check", Path.to_os_str(script)])?
+		roc.run!(["check", Path.to_os_str(script)])?
 	}
-	roc_stable.run!(["test", "scripts/build_docs.roc"])?
-	roc_stable.run!(["test", "scripts/fuzz.roc"])
+	roc.run!(["test", "scripts/build_docs.roc"])?
+	roc.run!(["test", "scripts/fuzz.roc"])
 }
 
 check_layout! : () => Try({}, _)
@@ -127,7 +118,7 @@ check_layout! = || {
 	if problems.is_empty() {
 		Script.info!({
 			label: "PASS",
-			message: "no compiler pins in ${$sources.len().to_str()} Roc files; ${mains.len().to_str()} examples use relative package paths; ${scripts.len().to_str()} scripts run on roc-stable",
+			message: "no compiler pins in ${$sources.len().to_str()} Roc files; ${mains.len().to_str()} examples use relative package paths; ${scripts.len().to_str()} scripts run on roc",
 		})
 	} else {
 		Err(LayoutProblems(problems.len()))
@@ -141,7 +132,7 @@ check_layout! = || {
 # the package named by absolute path. Each runs interpreted and as a native
 # build, from an empty working directory.
 check_applications! : Script.Command, Path => Try({}, _)
-check_applications! = |roc_nightly, temporary| {
+check_applications! = |compiler, temporary| {
 	Script.section!("CHECK APPLICATIONS")?
 	core = Path.display(Path.absolute!("package/main.roc")?)
 	staged = Path.join(temporary, "staged")
@@ -178,7 +169,7 @@ check_applications! = |roc_nightly, temporary| {
 			message: check.name,
 		})?
 		expected = Path.read_utf8!(Path.join("tests/examples", "${check.name}.txt"))?
-		roc = |args| roc_nightly.cmd(args).cwd(check.directory)
+		roc = |args| compiler.cmd(args).cwd(check.directory)
 		roc(["check", "main.roc", "--no-cache"]).call!()?
 		verify!({
 			name: check.name,

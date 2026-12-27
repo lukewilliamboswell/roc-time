@@ -1,5 +1,5 @@
-#!/usr/bin/env roc-stable
-app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst" }
+#!/usr/bin/env roc
+app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst" }
 
 import cli.Cmd
 import cli.Duration
@@ -14,8 +14,8 @@ Fixture : { name : Str, source : Str, stdout : Str, cases : List(List(Str)), fai
 main! : List(OsStr) => Try({}, _)
 main! = |_args| {
 	target = FixtureHost.build!()?
-	nightly = Script.roc_nightly!()?
-	version = nightly.output!(["version"])?
+	roc = Script.command("roc")
+	version = roc.output!(["version"])?
 	fixtures : List(Fixture)
 	fixtures = Json.parse(Path.read_utf8!("tests/resource_identities/spec.json")?)?
 	if fixtures.is_empty() {
@@ -35,7 +35,7 @@ main! = |_args| {
 				"--target=${target}",
 				"--output=${Path.display(binary)}",
 			].concat(FixtureHost.resource_build_flags(version, mode))
-			nightly.cmd(build_args.map(OsStr.from_str)).timeout(Duration.millis(180000)).call!()?
+			roc.cmd(build_args.map(OsStr.from_str)).timeout(Duration.millis(180000)).call!()?
 			for args in fixture.cases {
 				result = Cmd.new(Path.to_os_str(binary)).args((args).map(OsStr.from_str)).timeout(Duration.millis(10000)).stdout(Capture).stderr(Capture).run!()?
 				stdout = Str.from_utf8(result.stdout_bytes)?

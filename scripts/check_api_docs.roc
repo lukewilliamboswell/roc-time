@@ -1,5 +1,5 @@
-#!/usr/bin/env roc-stable
-app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst" }
+#!/usr/bin/env roc
+app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst" }
 
 import cli.Env
 import cli.OsStr
@@ -12,12 +12,12 @@ main! = |_args| {
 	if Path.read_bytes!("tzdb/Database.roc")? != Path.read_bytes!("tzdb/package/Database.roc")? {
 		return Script.fail!("regenerate the distributable zone database module")
 	}
-	nightly = Script.roc_nightly!()?
+	roc = Script.command("roc")
 	Path.create_all!(".roc-time-tmp")?
 	work = Env.create_temp_dir_in!(Path.absolute!(".roc-time-tmp")?, "api-evidence-")?
 	for (root, folder) in [("package/main.roc", "core"), ("tzdb/package/main.roc", "zones")] {
 		output = Path.join(work, folder)
-		nightly.run!(["docs", OsStr.from_str(root), OsStr.from_str("--output=${Path.display(output)}")])?
+		roc.run!(["docs", OsStr.from_str(root), OsStr.from_str("--output=${Path.display(output)}")])?
 		count = check_pages!(output)?
 		if count == 0 {
 			return Script.fail!("no public entries generated for ${root}")

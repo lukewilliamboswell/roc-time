@@ -1,5 +1,5 @@
-#!/usr/bin/env roc-stable
-app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.28.1/7brgwR8YUqfeGrkdfF1V4GPPN7DnP7ftqub9KcrTEZtr.tar.zst" }
+#!/usr/bin/env roc
+app [main!] { cli: platform "https://github.com/roc-lang/basic-cli/releases/download/0.29.0/9WyaGWRAjfxQYBS6Q1BkXR3F1mauDvLUzQDaQmLVAWWC.tar.zst" }
 
 import cli.Env
 import cli.OsStr
@@ -11,7 +11,7 @@ import src/Script
 
 main! : List(OsStr) => Try({}, _)
 main! = |_args| {
-	compiler = Script.roc_nightly!()?
+	compiler = Script.command("roc")
 	work = Env.create_temp_dir_in!(Path.absolute!(".roc-time-tmp")?, "oracle-transport-")?
 	binary = Path.join(work, "native")
 	compiler.cmd(["check", "tests/oracle_transport/main.roc"]).call!()?
