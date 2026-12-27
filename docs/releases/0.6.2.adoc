@@ -1,0 +1,19 @@
+= roc-time 0.6.2
+
+== Stable Roc 0.1.0
+
+The packages and examples are built and tested with Roc 0.1.0.
+The public API, temporal behavior and zone data are unchanged from 0.6.1.
+Applications using 0.6.1 can switch to Roc 0.1.0 without changing package URLs.
+
+The archive intervals and clock deadline examples now use basic-cli 0.29.0.
+The scheduled nightly check helps identify upstream breaking changes and
+compiler bugs. Development and release builds use the pinned stable compiler.
+
+== Use this release
+
+The core package is available at {package-url}.
+The optional zone database package is available at {tzdb-url}.
+
+Download the examples archive to run the applications against these package
+URLs. This release also includes versioned API documentation and the PDF manual.
